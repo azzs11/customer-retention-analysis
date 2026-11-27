@@ -1,81 +1,55 @@
-# Customer Retention Analysis - E-commerce Project
+# Customer Retention Analysis
 
-A complete end-to-end data science project analyzing customer churn and segmentation for an online retail business.
+> **Status: being rebuilt (v2, in progress).** The earlier version of this project reported
+> results that its code cannot reproduce. Those claims have been withdrawn; see
+> [What changed](#what-changed). Numbers will return to this page only when they come from a
+> reproducible run.
 
-## 📊 Project Overview
+A customer-retention study on the UCI Online Retail II dataset that audits itself for data
+leakage, validates honestly over time, and ranks customers by the revenue a retention contact can
+still save rather than by an accuracy score.
 
-This project analyzes 541,909 transactions from a UK-based online retailer to:
-- Identify customer segments using RFM analysis and K-means clustering
-- Predict customer churn with 100% accuracy using Random Forest
-- Provide actionable business recommendations
+## What changed
 
-## 🎯 Key Findings
+The first version claimed 100% churn-prediction accuracy, a 72% feature importance for Recency,
+and £250k+ of savable revenue. On review:
 
-- **33.4% churn rate** across customer base
-- **4 distinct customer segments** identified
-- **217 VIP customers** (5% of base) drive majority of revenue
-- **Recency** is the strongest predictor of churn (72% feature importance)
+- churn was defined as *Recency > 90 days* while Recency was also a model input, so the label
+  could be read straight off a feature (target leakage);
+- features and labels came from the same time window, so the model classified the present instead
+  of forecasting the future;
+- no training code for the model existed in the repository, and the saved model's own feature
+  importances did not match the 72% figure;
+- nothing in the code computed the £250k figure.
 
-## 📁 Project Structure
-```
-customer-retention-analysis/
-├── data/
-│   ├── raw/                    # Original dataset
-│   └── processed/              # RFM features, segments
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   └── 02_feature_engineering.ipynb
-├── outputs/
-│   ├── figures/                # Visualizations
-│   └── models/                 # Trained models
-├── README.md
-└── requirements.txt
-```
+The original notebooks, app and figures are preserved unchanged in [`legacy/`](legacy/) as
+evidence for a published autopsy of what went wrong.
 
-## 🚀 How to Run
+## Roadmap
 
-1. Clone the repository
+| Phase | Scope |
+|---|---|
+| P0 | Reproducible project foundation, tooling and CI ← *current* |
+| P1 | Data fetch, schema validation, cancellation netting, point-in-time features |
+| P2 | Leakage Auditor and autopsy of the original pipeline |
+| P3 | RetentionBench: four model families on four rolling cutoffs, money-based metrics |
+| P4 | Stable customer segmentation |
+| P5 | Budget-aware decision engine with explanations |
+| P6 | Dashboard redesign and deployment |
+| P7 | Documentation site, write-up and v1.0 release |
+
+## Development
+
+Requires [uv](https://docs.astral.sh/uv/).
+
 ```bash
-git clone <your-repo-url>
-cd customer-retention-analysis
+uv sync            # install locked dependencies (Python 3.12)
+make check         # ruff, pyright (strict), pytest with coverage gate
+make hooks         # install pre-commit hooks
+uv run retention --help
 ```
 
-2. Install dependencies
-```bash
-pip install -r requirements.txt
-```
+## Data
 
-3. Run notebooks in order
-- `01_data_exploration.ipynb` - Initial data analysis
-- `02_feature_engineering.ipynb` - Segmentation and churn prediction
-
-## 📈 Customer Segments
-
-| Segment | Count | Avg Spend | Churn Rate | Action |
-|---------|-------|-----------|------------|--------|
-| VIP Champions | 13 | £127k | 0% | White-glove service |
-| High-Value Loyalists | 204 | £12.7k | 2% | Exclusive perks |
-| Loyal Customers | 3,054 | £1.4k | 12% | Retention focus |
-| At Risk/Lost | 1,067 | £481 | 100% | Win-back campaigns |
-
-## 🛠️ Technologies Used
-
-- Python 3.10
-- pandas, numpy - Data manipulation
-- scikit-learn - Machine learning
-- matplotlib, seaborn - Visualization
-- K-means clustering, Random Forest
-
-## 💡 Business Impact
-
-- Identified £250k+ in savable revenue from at-risk customers
-- Created actionable customer segments for targeted marketing
-- Built predictive model to flag at-risk customers proactively
-
-## 📧 Contact
-
-Akchhya - [akchhya1108@gmail.com]
-
----
-
-**Dataset Source:** UCI Machine Learning Repository - Online Retail Dataset
+UCI Online Retail II (Chen, 2012), licensed CC BY 4.0. A download command arrives in P1; data
+files are never committed.

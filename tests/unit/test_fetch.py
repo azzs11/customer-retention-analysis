@@ -12,7 +12,7 @@ from tests.factories import raw
 
 @pytest.fixture
 def workbook_zip(tmp_path: Path) -> Path:
-    """A two-sheet workbook whose first rows look numeric, like the real file."""
+    """Two sheets that overlap completely, with numeric-looking first rows, like the real file."""
     xlsx = tmp_path / "online_retail_II.xlsx"
     df = raw(
         [
@@ -37,8 +37,7 @@ def cfg_for(path: Path) -> DataConfig:
 
 def test_read_workbook_keeps_cancellation_invoices_as_strings(workbook_zip: Path) -> None:
     df = read_workbook(workbook_zip, "online_retail_II.xlsx")
-    assert df.height == 4
-    assert df["Invoice"].to_list().count("C489449") == 2
+    assert df["Invoice"].to_list() == ["489434", "C489449"]
     assert df.schema["Customer ID"] == pl.Int64
 
 
@@ -46,7 +45,7 @@ def test_fetch_from_file_verifies_and_writes_parquet(workbook_zip: Path, tmp_pat
     zip_dest, pq = tmp_path / "raw" / "a.zip", tmp_path / "raw" / "a.parquet"
     digest = fetch(cfg_for(workbook_zip), zip_dest, pq, from_file=workbook_zip)
     assert digest == sha256_file(zip_dest)
-    assert pl.read_parquet(pq).height == 4
+    assert pl.read_parquet(pq).height == 2
 
 
 def test_fetch_downloads_when_missing(workbook_zip: Path, tmp_path: Path) -> None:

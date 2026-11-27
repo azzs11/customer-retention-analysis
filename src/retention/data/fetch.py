@@ -66,13 +66,24 @@ def read_workbook(zip_path: Path, member: str) -> pl.DataFrame:
     """Read every sheet of the workbook inside ``zip_path`` into one validated frame."""
     with zipfile.ZipFile(zip_path) as zf:
         payload = zf.read(member)
-    sheets = pl.read_excel(io.BytesIO(payload), sheet_id=0, schema_overrides=_RAW_TYPES)
-    frame = pl.concat(list(sheets.values()), how="vertical")
+    sheets = list(
+        pl.read_excel(io.BytesIO(payload), sheet_id=0, schema_overrides=_RAW_TYPES).values()
+    )
+    # The yearly sheets overlap (1-9 Dec 2010 appears in both). Keep each invoice from the
+    # latest sheet that contains it, so the overlap is not mistaken for duplicate lines.
+    kept: list[pl.DataFrame] = []
+    seen = pl.Series("Invoice", [], dtype=pl.String)
+    for sheet in reversed(sheets):
+        kept.append(sheet.filter(~pl.col("Invoice").is_in(seen.implode())))
+        seen = pl.concat([seen, sheet["Invoice"].unique()])
+    frame = pl.concat(list(reversed(kept)), how="vertical")
     frame = frame.with_columns(pl.col("InvoiceDate").cast(pl.Datetime("ms")))
     return RAW_SCHEMA.validate(frame)
 
 
-def fetch(cfg: DataConfig, zip_path: Path, parquet_path: Path, from_file: Path | None = None) -> str:
+def fetch(
+    cfg: DataConfig, zip_path: Path, parquet_path: Path, from_file: Path | None = None
+) -> str:
     """Obtain the raw zip (download or copy), verify it and write raw Parquet.
 
     Returns the verified SHA-256 so callers can record it.

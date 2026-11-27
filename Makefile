@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: help install lint format typecheck test check hooks clean
+.PHONY: help install lint format typecheck test check hooks clean data
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -24,6 +24,10 @@ test: ## Run tests with coverage gate
 	$(UV) run pytest
 
 check: lint typecheck test ## Everything CI runs
+
+data: ## Fetch, verify and clean the dataset
+	$(UV) run retention fetch
+	$(UV) run retention clean
 
 hooks: ## Install pre-commit hooks
 	$(UV) run pre-commit install

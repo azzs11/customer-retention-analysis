@@ -1,17 +1,19 @@
 """Command-line entry point: ``uv run retention --help``.
 
-Commands for later phases (fetch, features, audit, bench, app) are added as each phase lands.
+Commands for later phases (audit, bench, app) are added as each phase lands.
 """
 
 from __future__ import annotations
 
+import json
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from retention import __version__
-from retention.config import DEFAULT_CONFIG_PATH, ConfigError, load_config
+from retention import __version__, paths
+from retention.config import DEFAULT_CONFIG_PATH, ConfigError, load_config, load_data_config
 
 app = typer.Typer(
     name="retention",
@@ -41,3 +43,64 @@ def config(
         raise typer.Exit(code=1) from exc
     typer.echo(f"horizon_days = {cfg.horizon_days}")
     typer.echo(f"seed         = {cfg.seed}")
+
+
+@app.command()
+def fetch(
+    from_file: Annotated[
+        Path | None,
+        typer.Option("--from-file", help="Use a manually downloaded zip instead of the network."),
+    ] = None,
+) -> None:
+    """Download Online Retail II, verify its checksum and write raw Parquet."""
+    from retention.data.fetch import ChecksumError
+    from retention.data.fetch import fetch as run_fetch
+
+    try:
+        digest = run_fetch(load_data_config(), paths.RAW_ZIP, paths.RAW_PARQUET, from_file)
+    except (ChecksumError, ConfigError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"verified sha256 {digest}")
+    typer.echo(f"wrote {paths.RAW_PARQUET}")
+
+
+@app.command()
+def clean() -> None:
+    """Clean raw Parquet into the transaction table and write a cleaning report."""
+    import polars as pl
+
+    from retention.data.clean import clean as run_clean
+
+    if not paths.RAW_PARQUET.exists():
+        typer.echo(f"error: {paths.RAW_PARQUET} not found; run `retention fetch` first", err=True)
+        raise typer.Exit(code=1)
+    table, report = run_clean(pl.read_parquet(paths.RAW_PARQUET), load_data_config())
+    paths.CLEAN_PARQUET.parent.mkdir(parents=True, exist_ok=True)
+    table.write_parquet(paths.CLEAN_PARQUET)
+    paths.CLEAN_REPORT.write_text(json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8")
+    for s in report.steps:
+        typer.echo(f"{s['step']:<24} -{s['removed']:>8,}  -> {s['rows_after']:>9,}")
+    typer.echo(f"cancellations: {report.cancellations}")
+    typer.echo(f"wrote {paths.CLEAN_PARQUET} ({report.rows_out:,} rows)")
+
+
+@app.command()
+def features(
+    cutoff: Annotated[
+        datetime, typer.Option("--cutoff", formats=["%Y-%m-%d"], help="Exclusive cutoff date.")
+    ],
+) -> None:
+    """Build point-in-time features as of CUTOFF."""
+    import polars as pl
+
+    from retention.features.build import build
+
+    if not paths.CLEAN_PARQUET.exists():
+        typer.echo(f"error: {paths.CLEAN_PARQUET} not found; run `retention clean` first", err=True)
+        raise typer.Exit(code=1)
+    table = build(pl.read_parquet(paths.CLEAN_PARQUET), cutoff)
+    out = paths.FEATURES_DIR / f"features_{cutoff:%Y-%m-%d}.parquet"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    table.write_parquet(out)
+    typer.echo(f"wrote {out} ({table.height:,} customers, {table.width - 1} features)")

@@ -1,0 +1,15 @@
+# Data provenance and cleaning rules. See DATA.md and docs/adr/0003-cancellations-as-dated-lines.md.
+
+[source]
+url = "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
+# SHA-256 of the zip as downloaded on 2026-11-27 (trust on first use).
+sha256 = "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb"
+member = "online_retail_II.xlsx"
+
+[cleaning]
+# Stock codes that are fees, postage, adjustments or tests rather than products.
+non_product_codes = [
+    "POST", "DOT", "M", "m", "C2", "D", "S", "B", "PADS", "CRUK", "AMAZONFEE",
+    "BANK CHARGES", "ADJUST", "ADJUST2", "TEST001", "TEST002",
+]
+non_product_prefixes = ["gift_"]

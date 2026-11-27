@@ -1,5 +1,5 @@
 # Data: never committed; fetched by `retention fetch`
-data/
+/data/
 *.xlsx
 *.csv
 *.parquet

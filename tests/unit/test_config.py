@@ -51,3 +51,32 @@ def test_missing_file_names_the_path(tmp_path: Path) -> None:
     missing = tmp_path / "nope.toml"
     with pytest.raises(ConfigError, match="config file not found"):
         load_config(missing)
+
+
+def test_data_config_loads() -> None:
+    from retention.config import load_data_config
+
+    cfg = load_data_config()
+    assert cfg.url.startswith("https://")
+    assert len(cfg.sha256) == 64
+    assert "POST" in cfg.non_product_codes
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ("[cleaning]\n", "missing required table"),
+        ("[source]\nurl='u'\nsha256='abc'\nmember='m'\n[cleaning]\n", "64-character hex"),
+        ("[source]\nsha256='" + "a" * 64 + "'\nmember='m'\n[cleaning]\n", "'source.url' must be"),
+        (
+            "[source]\nurl='u'\nsha256='" + "a" * 64 + "'\nmember='m'\n[cleaning]\n"
+            "non_product_codes=[1]\n",
+            "list of strings",
+        ),
+    ],
+)
+def test_invalid_data_configs(tmp_path: Path, body: str, message: str) -> None:
+    from retention.config import load_data_config
+
+    with pytest.raises(ConfigError, match=message):
+        load_data_config(write(tmp_path, body))

@@ -29,9 +29,9 @@ evidence for a published autopsy of what went wrong.
 
 | Phase | Scope |
 |---|---|
-| P0 | Reproducible project foundation, tooling and CI ← *current* |
-| P1 | Data fetch, schema validation, cancellation netting, point-in-time features |
-| P2 | Leakage Auditor and autopsy of the original pipeline |
+| P0 | Reproducible project foundation, tooling and CI ✓ |
+| P1 | Data fetch, schema validation, cancellation handling, point-in-time features ✓ |
+| P2 | Leakage Auditor and autopsy of the original pipeline ← *next* |
 | P3 | RetentionBench: four model families on four rolling cutoffs, money-based metrics |
 | P4 | Stable customer segmentation |
 | P5 | Budget-aware decision engine with explanations |
@@ -51,5 +51,13 @@ uv run retention --help
 
 ## Data
 
-UCI Online Retail II (Chen, 2012), licensed CC BY 4.0. A download command arrives in P1; data
-files are never committed.
+UCI Online Retail II (Chen, 2012), licensed CC BY 4.0. Data files are never committed:
+
+```bash
+uv run retention fetch      # download and verify the checksum
+uv run retention clean      # cleaned transactions + cleaning report
+uv run retention features --cutoff 2011-06-01
+```
+
+Every feature is computed from transactions strictly before the cutoff; property tests check
+that adding later rows never changes a value. Sources, licence and cleaning rules: [DATA.md](DATA.md).

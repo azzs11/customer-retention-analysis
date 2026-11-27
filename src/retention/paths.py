@@ -1,0 +1,14 @@
+"""Canonical file locations. Data never lives in git."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_DIR = PROJECT_ROOT / "configs"
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_ZIP = DATA_DIR / "raw" / "online_retail_ii.zip"
+RAW_PARQUET = DATA_DIR / "raw" / "online_retail_ii.parquet"
+CLEAN_PARQUET = DATA_DIR / "clean" / "transactions.parquet"
+CLEAN_REPORT = DATA_DIR / "clean" / "cleaning_report.json"
+FEATURES_DIR = DATA_DIR / "features"

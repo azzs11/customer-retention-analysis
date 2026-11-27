@@ -11,8 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "default.toml"
+from retention.paths import CONFIG_DIR
+
+DEFAULT_CONFIG_PATH = CONFIG_DIR / "default.toml"
 
 
 class ConfigError(ValueError):
@@ -50,15 +51,7 @@ def _require_int(table: dict[str, Any], key: str, section: str) -> int:
 
 def load_config(path: Path = DEFAULT_CONFIG_PATH) -> StudyConfig:
     """Read and validate a study configuration file."""
-    try:
-        with path.open("rb") as fh:
-            raw = tomllib.load(fh)
-    except FileNotFoundError as exc:
-        msg = f"config file not found: {path}"
-        raise ConfigError(msg) from exc
-    except tomllib.TOMLDecodeError as exc:
-        msg = f"config file is not valid TOML: {path}: {exc}"
-        raise ConfigError(msg) from exc
+    raw = _read_toml(path)
 
     study: Any = raw.get("study")
     if not isinstance(study, dict):
@@ -68,4 +61,73 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> StudyConfig:
     return StudyConfig(
         horizon_days=_require_int(table, "horizon_days", "study"),
         seed=_require_int(table, "seed", "study"),
+    )
+
+
+DEFAULT_DATA_CONFIG_PATH = CONFIG_DIR / "data.toml"
+
+
+@dataclass(frozen=True, slots=True)
+class DataConfig:
+    """Where the raw data comes from and which rows cleaning removes."""
+
+    url: str
+    sha256: str
+    member: str
+    non_product_codes: tuple[str, ...]
+    non_product_prefixes: tuple[str, ...]
+
+
+def _read_toml(path: Path) -> dict[str, Any]:
+    try:
+        with path.open("rb") as fh:
+            return tomllib.load(fh)
+    except FileNotFoundError as exc:
+        msg = f"config file not found: {path}"
+        raise ConfigError(msg) from exc
+    except tomllib.TOMLDecodeError as exc:
+        msg = f"config file is not valid TOML: {path}: {exc}"
+        raise ConfigError(msg) from exc
+
+
+def _table(raw: dict[str, Any], name: str, path: Path) -> dict[str, Any]:
+    value: Any = raw.get(name)
+    if not isinstance(value, dict):
+        msg = f"missing required table '[{name}]' in {path}"
+        raise ConfigError(msg)
+    return dict(value)  # pyright: ignore[reportUnknownArgumentType]
+
+
+def _require_str(table: dict[str, Any], key: str, section: str) -> str:
+    value = table.get(key)
+    if not isinstance(value, str) or not value:
+        msg = f"'{section}.{key}' must be a non-empty string"
+        raise ConfigError(msg)
+    return value
+
+
+def _require_str_list(table: dict[str, Any], key: str, section: str) -> tuple[str, ...]:
+    value: Any = table.get(key, [])
+    items: list[Any] = value if isinstance(value, list) else [None]  # pyright: ignore[reportUnknownVariableType]
+    if not all(isinstance(v, str) for v in items):
+        msg = f"'{section}.{key}' must be a list of strings"
+        raise ConfigError(msg)
+    return tuple(str(v) for v in items)
+
+
+def load_data_config(path: Path = DEFAULT_DATA_CONFIG_PATH) -> DataConfig:
+    """Read and validate the data provenance and cleaning configuration."""
+    raw = _read_toml(path)
+    source = _table(raw, "source", path)
+    cleaning = _table(raw, "cleaning", path)
+    sha = _require_str(source, "sha256", "source").lower()
+    if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+        msg = "'source.sha256' must be a 64-character hex digest"
+        raise ConfigError(msg)
+    return DataConfig(
+        url=_require_str(source, "url", "source"),
+        sha256=sha,
+        member=_require_str(source, "member", "source"),
+        non_product_codes=_require_str_list(cleaning, "non_product_codes", "cleaning"),
+        non_product_prefixes=_require_str_list(cleaning, "non_product_prefixes", "cleaning"),
     )

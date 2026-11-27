@@ -1,11 +1,11 @@
 # 0006 · RetentionBench design choices
 
-**Status:** accepted · P3
+**Status:** accepted · November 2026
 
 1. **BG/NBD implemented directly (scipy MLE) instead of PyMC-Marketing.** The closed-form
    likelihood is short; a direct fit is deterministic, runs in under a second and needs no
    compiler toolchain in CI. A test simulates the BG/NBD process and checks the fit recovers the
-   parameters. Gamma-Gamma spend modelling moves to P5, where savable revenue needs it.
+   parameters. Gamma-Gamma spend modelling is left out: the benchmark ranks by observed value at risk.
 2. **Rank by P(lost) × value at risk.** All models share this formula, so capture compares their
    churn signal fairly. A `value_only` reference shows how much comes from value alone.
 3. **The recency baseline is learned, not hand-set.** Isotonic regression of the label on recency,
@@ -16,4 +16,4 @@
    moved LightGBM's results; one thread makes reruns byte-identical and costs ~0.2 s.
 6. **"Beats" means a paired bootstrap 95% CI above zero in every fold**, not a higher mean.
 7. **Model settings are fixed, not tuned.** Tuning would need a further nested time split; the
-   point of P3 is a fair comparison of model families, not a leaderboard.
+   point is a fair comparison of model families, not a leaderboard.

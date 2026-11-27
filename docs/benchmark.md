@@ -64,7 +64,7 @@ Every number below is from `results/bench.json`; rerun with `uv run retention be
   capture is inside the noise. For a small retailer this is the practical recommendation.
 - **Calibration is not good enough yet.** Mean ECE is 0.061–0.083 against a target of 0.05. The
   last fold (Sep–Dec, the Christmas season) is the worst for the label-trained models: churn is
-  lower than any training period they saw. Seasonal features or recalibration are P5 work.
+  lower than any training period they saw. Seasonal features or recalibration on recent data are the obvious remedies.
 - **Lists are unstable.** Only 20–29% of a model's top-10% list carries over to the next cutoff
   two months later. A campaign should be rebuilt each cycle, not reused.
 - **This is what the autopsy predicted, and the opposite of what it showed.** In Case 001 a Random
@@ -73,5 +73,4 @@ Every number below is from `results/bench.json`; rerun with `uv run retention be
 ## Limits
 
 One retailer, two years, four folds. Value at risk is past spend, not a forecast of future spend;
-the dataset has no campaign data, so whether a contact would *save* anyone is not measured (see
-the save-rate grid in P5). Model settings are fixed, not tuned, to keep the comparison simple.
+the dataset has no campaign data, so whether a contact would *save* anyone is not measured. Model settings are fixed, not tuned, to keep the comparison simple.

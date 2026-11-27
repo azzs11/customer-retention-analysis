@@ -1,1 +1,1 @@
-"""Rolling-cutoff protocol and money-based metrics (Phase 3)."""
+"""Rolling-cutoff protocol, labels and money-based metrics."""

@@ -1,73 +1,163 @@
-# Customer Retention Analysis
+# The churn model that was 100% accurate
 
-> **Status: being rebuilt (v2, in progress).** The earlier version of this project reported
-> results that its code cannot reproduce. Those claims have been withdrawn; see
-> [What changed](#what-changed). Numbers will return to this page only when they come from a
-> reproducible run.
+In January 2026 this repository claimed a customer-churn model with **100% accuracy**.
+It was wrong. Working out exactly *why*, and what an honest model can actually do, turned
+out to be far more interesting than the original project.
 
-A customer-retention study on the UCI Online Retail II dataset that audits itself for data
-leakage, validates honestly over time, and ranks customers by the revenue a retention contact can
-still save rather than by an accuracy score.
+This is that investigation: a leakage audit of my own work, a time-honest benchmark on two years
+of real transactions, and a different question at the end. Not *who has left?* but
+*whose revenue can a retention call still save?*
 
-## What changed
+[![ci](https://github.com/azzs11/customer-retention-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/azzs11/customer-retention-analysis/actions/workflows/ci.yml)
 
-The first version claimed 100% churn-prediction accuracy, a 72% feature importance for Recency,
-and £250k+ of savable revenue. On review:
+---
 
-- churn was defined as *Recency > 90 days* while Recency was also a model input, so the label
-  could be read straight off a feature (target leakage);
-- features and labels came from the same time window, so the model classified the present instead
-  of forecasting the future;
-- no training code for the model existed in the repository, and the saved model's own feature
-  importances did not match the 72% figure;
-- nothing in the code computed the £250k figure.
+## The bug, in two lines
 
-The original notebooks, app and figures are preserved unchanged in [`legacy/`](legacy/).
+```python
+rfm["Churned"] = (rfm["Recency"] > 90).astype(int)  # the label
+features = ["Recency", "Frequency", "Monetary", ...]  # the first model input
+```
 
-**[Case 001: the autopsy](docs/autopsy.md).** Rebuilt faithfully, the original pipeline reproduces
-100% accuracy and fails 4 of 6 leakage checks. Redone with features before a cutoff and a label
-from the 90 days after it, the same model scores ROC-AUC 0.775, against 0.773 for Recency alone
-(`results/autopsy.json`, `uv run retention audit`).
+The answer was one of the questions. A Random Forest only had to learn a single threshold on
+`Recency`, and it did. Features and label were also measured on the same day, so the model
+was describing customers who had *already* gone, not predicting who *would*.
 
-**[RetentionBench](docs/benchmark.md).** Across four rolling cutoffs, contacting the top 10% of
-customers flagged by BG/NBD, LightGBM or a survival model captures 55–56% of the revenue that is
-lost, against 41% for a tuned recency rule (95% CI of the gain above zero in every fold). A
-4-parameter BG/NBD model that never sees a label matches gradient boosting
-(`results/bench.json`, `uv run retention bench`).
+## Case 001: the evidence
 
-## Roadmap
+The original notebooks contain no training code, so the pipeline was rebuilt from what survived:
+the notebook cells, the app's feature order, and the saved model, whose settings were read
+from the pickle's opcodes without ever loading it.
 
-| Phase | Scope |
-|---|---|
-| P0 | Reproducible project foundation, tooling and CI ✓ |
-| P1 | Data fetch, schema validation, cancellation handling, point-in-time features ✓ |
-| P2 | Leakage Auditor and autopsy of the original pipeline ✓ |
-| P3 | RetentionBench: four model families on four rolling cutoffs, money-based metrics ✓ |
-| P4 | Stable customer segmentation ← *next* |
-| P5 | Budget-aware decision engine with explanations |
-| P6 | Dashboard redesign and deployment |
-| P7 | Documentation site, write-up and v1.0 release |
+| Exhibit | Original repo | Rebuilt |
+|---|---|---|
+| Customers / "churned" | 4,338 / 1,449 | 4,338 / 1,449 |
+| Held-out accuracy | 100% | 100% |
+| Importance of `Recency` | 0.72 | 0.719 |
+| Importance of `AvgDaysBetweenPurchases` | 0.20 | 0.206 |
 
-## Development
+<img src="legacy/outputs/figures/feature_importance.png" alt="The original feature-importance chart: Recency 0.72" width="560">
+
+*The original chart. The rebuild reproduces it to two decimal places.*
+
+Then the **Leakage Auditor**, a set of checks written for this repo and each tested against a
+deliberately planted leak, was run on both versions:
+
+| Check | Original | Honest redo |
+|---|---|---|
+| Does one threshold on one feature reproduce the label? | **FAIL** (Recency, 1.000) | pass |
+| Does any single feature solve the task alone? | **FAIL** (AUC 1.000) | pass (best: 0.762) |
+| Do features change if rebuilt from pre-cutoff data only? | n/a | pass |
+| Does the label window start after the features stop? | **FAIL** | pass |
+| Does a model beat chance on shuffled labels? | pass | pass |
+| Is the headline score plausible? | **FAIL** (100%) | pass (AUC 0.775) |
+
+Full write-up: [docs/autopsy.md](docs/autopsy.md).
+
+## What an honest model finds
+
+Features use only transactions before a cutoff date. The label asks whether the customer buys
+anything in the **next 90 days**. Four cutoffs across 2011, every model trained only on the past,
+and customers ranked by **expected lost revenue** (risk × what they spent in the last 90 days).
+
+**Contact the top 10% of customers each model flags. How much of the revenue that is actually
+lost sits in that list?**
+
+| Ranking by | Lost revenue captured | ROC-AUC |
+|---|---|---|
+| Recent spend only (no churn signal at all) | 39.7% | 0.500 |
+| Recency rule, tuned on past data | 40.9% | 0.758 |
+| Weibull survival model | 54.9% | 0.794 |
+| **BG/NBD** (4 parameters, never sees a label) | **55.9%** | **0.804** |
+| LightGBM, calibrated | 56.4% | 0.790 |
+
+*Mean of four cutoffs. For every model and every cutoff, the paired-bootstrap 95% interval of the
+gain over the recency rule is above zero.* [Full benchmark](docs/benchmark.md).
+
+Three things I did not expect:
+
+- **Recency, the feature that "explained" the original model, finds no lost revenue on its own.**
+  Ranked by risk × value, the recency rule does no better than ignoring churn entirely. Recent
+  big spenders look safe to it; the customers worth calling are the valuable ones who are
+  *overdue for their usual rhythm*, and that needs frequency and gap information.
+- **A 1980s-style probabilistic model ties gradient boosting.** BG/NBD (Fader, Hardie & Lee, 2005)
+  has the best ROC-AUC, PR-AUC and Brier score, with no labels and no training snapshots.
+- **The contact list is unstable.** Only 20–29% of a top-10% list survives to the next cutoff two
+  months later. A retention campaign built once and reused would mostly call the wrong people.
+
+And one target missed: mean calibration error is 0.061–0.083 against a goal of 0.05, worst over
+the Christmas season, when customers behave unlike any period the models trained on.
+
+## Who the customers are
+
+Segments from log-scaled recency, frequency and spend, with *k* chosen by silhouette among
+solutions that survive bootstrap refitting (adjusted Rand ≥ 0.7) and have no tiny outlier
+clusters. Names are generated from each segment's statistics, not chosen by hand. The churn
+column is what actually happened in the 90 days after the cutoff.
+
+| Segment | Customers | Share of revenue | Bought nothing in the next 90 days |
+|---|---|---|---|
+| Champions | 897 | 68.7% | 15.8% |
+| Needs attention | 1,566 | 22.0% | 53.8% |
+| New or occasional | 720 | 4.2% | 44.9% |
+| Lost | 2,073 | 5.1% | 80.2% |
+
+Stability across 20 bootstrap refits: ARI 0.955. The original clustering, on raw spend,
+produced segments of **4** and **36** customers, an outlier artefact that a stability score
+alone does not catch.
+
+## How it keeps itself honest
+
+- **Nothing knows what "today" is.** Every feature is a SQL function of transactions and an
+  explicit cutoff; property tests append random future rows and check that no feature moves.
+- **The audit is a gate, not a report.** The benchmark runs the Auditor on every fold and stops
+  if a check fails or any model scores above ROC-AUC 0.95.
+- **Checks are tested by breaking things.** Each one must catch a planted leak: a label-derived
+  column with an innocent name, a lifetime total that ignores the cutoff, overlapping windows,
+  customers duplicated by a bad join.
+- **Cancellations are dated, not back-dated.** A refund counts from the day it happened, valued
+  at the price originally paid. Subtracting it from the original order would leak the future.
+- **Reruns are byte-identical.** Even DuckDB runs single-threaded: parallel float sums changed
+  the last bits between runs, which was enough to move a gradient-boosting result.
+- **Every number above lives in [`results/`](results/)** with the seed, the data checksum, the git
+  commit and library versions that produced it.
+
+## Run it
 
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync            # install locked dependencies (Python 3.12)
-make check         # ruff, pyright (strict), pytest with coverage gate
-make hooks         # install pre-commit hooks
-uv run retention --help
+uv sync
+uv run retention fetch      # download Online Retail II from UCI, verify its checksum
+uv run retention clean      # 1,044,848 rows -> 792,577 clean lines, every drop accounted for
+uv run retention audit      # Case 001: rebuild the 100% model, audit it, redo it honestly
+uv run retention bench      # the benchmark, about 10 seconds
+uv run retention segments   # stable, self-named segments
 ```
 
-## Data
+`make check` runs ruff, pyright (strict) and the test suite (109 tests, 99% coverage).
 
-UCI Online Retail II (Chen, 2012), licensed CC BY 4.0. Data files are never committed:
+## Inside
 
-```bash
-uv run retention fetch      # download and verify the checksum
-uv run retention clean      # cleaned transactions + cleaning report
-uv run retention features --cutoff 2011-06-01
+```
+src/retention/
+  data/       fetch, schema validation, cleaning
+  features/   one SQL file per feature group, all cut off at the same place
+  audit/      the Leakage Auditor and Case 001
+  eval/       labels, rolling-cutoff protocol, money metrics, the benchmark
+  models/     recency rule, BG/NBD, LightGBM, Weibull AFT
+  legacy/     the original pipeline, rebuilt and frozen as evidence
+legacy/       the original notebooks, app and figures, untouched
+docs/         autopsy, benchmark, decision records
+results/      every reported number, with provenance
 ```
 
-Every feature is computed from transactions strictly before the cutoff; property tests check
-that adding later rows never changes a value. Sources, licence and cleaning rules: [DATA.md](DATA.md).
+## Data and limits
+
+[Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii): two years of
+transactions from a UK online gift retailer. Chen, D. (2012), UCI Machine Learning Repository,
+[doi:10.24432/C5CG6D](https://doi.org/10.24432/C5CG6D), licensed CC BY 4.0. Cleaning rules and
+counts are in [DATA.md](DATA.md).
+
+One retailer, two years, four test cutoffs. The data has no campaign records, so this measures
+who is at risk and how much revenue they carry, not whether a call would change their mind.

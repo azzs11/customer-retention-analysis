@@ -1,1 +1,1 @@
-"""Faithful rebuild of the original leaky pipeline, kept only for the autopsy (Phase 2)."""
+"""Faithful rebuild of the original leaky pipeline, kept only for the autopsy."""

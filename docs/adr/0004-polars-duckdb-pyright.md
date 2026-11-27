@@ -1,6 +1,6 @@
 # 0004 · polars + DuckDB SQL, pyright strict minus one rule
 
-**Status:** accepted · P1
+**Status:** accepted · November 2026
 
 **Decision.** Tables are polars DataFrames (typed API, fast Excel reading via fastexcel, native
 pandera support). Features are DuckDB SQL, one file per group, all reading a single `tx_before`

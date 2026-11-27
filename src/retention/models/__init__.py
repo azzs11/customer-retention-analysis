@@ -1,1 +1,1 @@
-"""RetentionBench model families (Phase 3)."""
+"""RetentionBench model families."""

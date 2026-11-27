@@ -1,6 +1,6 @@
 # 0003 · Cancellations as dated lines, not netted into the original order
 
-**Status:** accepted · P1
+**Status:** accepted · November 2026
 
 **Context.** The original notebook dropped cancellations, so cancelled orders still counted as spend
 (customer 12346: £77,353 gross, £169 net). The plan said to "net cancellations against their

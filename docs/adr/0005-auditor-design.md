@@ -1,6 +1,6 @@
 # 0005 · Leakage Auditor design choices
 
-**Status:** accepted · P2
+**Status:** accepted · November 2026
 
 1. **Shuffle labels per customer, not per row.** A row-level shuffle gives each copy of a duplicated
    customer a different random label, so duplicates can never be memorised and the test cannot

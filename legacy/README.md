@@ -1,7 +1,7 @@
 # Legacy pipeline (frozen evidence)
 
 Everything in this folder is the original version of the project, kept as it was so the
-leakage autopsy (Phase 2, `docs/autopsy.md`) can reproduce and explain its "100% accuracy" claim.
+leakage autopsy (`docs/autopsy.md`) can reproduce and explain its "100% accuracy" claim.
 **Do not fix anything here.** The honest pipeline lives in `src/retention/`.
 
 | Path | What it is | Note |

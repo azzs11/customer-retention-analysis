@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: help install lint format typecheck test check hooks clean data
+.PHONY: help install lint format typecheck test check hooks clean data audit bench
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -28,6 +28,12 @@ check: lint typecheck test ## Everything CI runs
 data: ## Fetch, verify and clean the dataset
 	$(UV) run retention fetch
 	$(UV) run retention clean
+
+audit: ## Case 001: audit legacy and honest pipelines
+	$(UV) run retention audit
+
+bench: ## RetentionBench across all cutoffs
+	$(UV) run retention bench
 
 hooks: ## Install pre-commit hooks
 	$(UV) run pre-commit install

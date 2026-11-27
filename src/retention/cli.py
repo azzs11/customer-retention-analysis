@@ -141,3 +141,42 @@ def audit() -> None:
     if not result.honest.passed:
         typer.echo("error: the honest pipeline failed the audit", err=True)
         raise typer.Exit(code=2)
+
+
+@app.command()
+def bench() -> None:
+    """Run RetentionBench across all cutoffs and write results/bench.json."""
+    import polars as pl
+
+    from retention.config import load_audit_config, load_bench_config
+    from retention.eval.bench import BenchStoppedError, run_bench
+
+    if not paths.CLEAN_PARQUET.exists():
+        typer.echo(f"error: {paths.CLEAN_PARQUET} not found; run `retention clean` first", err=True)
+        raise typer.Exit(code=1)
+    try:
+        result = run_bench(
+            pl.read_parquet(paths.CLEAN_PARQUET),
+            load_config(),
+            load_bench_config(),
+            load_audit_config(),
+            load_data_config().sha256,
+        )
+    except BenchStoppedError as exc:
+        typer.echo(f"stopped: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    for fold in result["folds"]:
+        typer.echo(
+            f"\n{fold['cutoff']}  customers={fold['customers']:,}  churn={fold['churn_rate']:.1%}"
+        )
+        for name, s in fold["scores"].items():
+            typer.echo(
+                f"  {name:<14} capture@10={s['capture@10']:.3f} capture@20={s['capture@20']:.3f} "
+                f"auc={s['roc_auc']:.3f} brier={s['brier']:.3f} ece={s['ece']:.3f}"
+            )
+    typer.echo(f"\n{result['summary']['verdict']['statement']}")
+    paths.BENCH_JSON.parent.mkdir(parents=True, exist_ok=True)
+    paths.BENCH_JSON.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    typer.echo(f"wrote {paths.BENCH_JSON}")

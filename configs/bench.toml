@@ -1,0 +1,15 @@
+# RetentionBench protocol. See docs/method.md.
+
+[bench]
+# Test cutoffs (expanding window). Each label window (cutoff + study.horizon_days) must end on or
+# before the last day of data, 2011-12-09.
+test_cutoffs = [2011-03-01, 2011-05-01, 2011-07-01, 2011-09-10]
+# Training snapshots start here and repeat every train_step_days while their label window
+# ends on or before the test cutoff, so no training label can see the test period.
+train_start = 2010-06-01
+train_step_days = 30
+# Share of customers contacted, for lost-revenue capture.
+budgets = [0.10, 0.20]
+ece_bins = 10
+# Any model above this held-out ROC-AUC stops the run and is sent to the Auditor.
+too_good_auc = 0.95

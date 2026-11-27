@@ -26,8 +26,14 @@ The original notebooks, app and figures are preserved unchanged in [`legacy/`](l
 
 **[Case 001: the autopsy](docs/autopsy.md).** Rebuilt faithfully, the original pipeline reproduces
 100% accuracy and fails 4 of 6 leakage checks. Redone with features before a cutoff and a label
-from the 90 days after it, the same model scores ROC-AUC 0.774, against 0.773 for Recency alone
+from the 90 days after it, the same model scores ROC-AUC 0.775, against 0.773 for Recency alone
 (`results/autopsy.json`, `uv run retention audit`).
+
+**[RetentionBench](docs/benchmark.md).** Across four rolling cutoffs, contacting the top 10% of
+customers flagged by BG/NBD, LightGBM or a survival model captures 55–56% of the revenue that is
+lost, against 41% for a tuned recency rule (95% CI of the gain above zero in every fold). A
+4-parameter BG/NBD model that never sees a label matches gradient boosting
+(`results/bench.json`, `uv run retention bench`).
 
 ## Roadmap
 
@@ -36,8 +42,8 @@ from the 90 days after it, the same model scores ROC-AUC 0.774, against 0.773 fo
 | P0 | Reproducible project foundation, tooling and CI ✓ |
 | P1 | Data fetch, schema validation, cancellation handling, point-in-time features ✓ |
 | P2 | Leakage Auditor and autopsy of the original pipeline ✓ |
-| P3 | RetentionBench: four model families on four rolling cutoffs, money-based metrics ← *next* |
-| P4 | Stable customer segmentation |
+| P3 | RetentionBench: four model families on four rolling cutoffs, money-based metrics ✓ |
+| P4 | Stable customer segmentation ← *next* |
 | P5 | Budget-aware decision engine with explanations |
 | P6 | Dashboard redesign and deployment |
 | P7 | Documentation site, write-up and v1.0 release |

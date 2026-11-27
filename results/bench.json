@@ -1,0 +1,575 @@
+{
+  "folds": [
+    {
+      "audit": [
+        {
+          "check": "label_derivation",
+          "status": "PASS",
+          "summary": "No single feature threshold reproduces the label."
+        },
+        {
+          "check": "single_feature_oracle",
+          "status": "PASS",
+          "summary": "Strongest single feature is 'btyd_x' (ROC-AUC 0.768); none is an oracle."
+        },
+        {
+          "check": "point_in_time",
+          "status": "PASS",
+          "summary": "Every feature is identical when recomputed from pre-cutoff rows only."
+        },
+        {
+          "check": "window_overlap",
+          "status": "PASS",
+          "summary": "The label window starts where the features stop."
+        }
+      ],
+      "churn_rate": 0.648715,
+      "customers": 4512,
+      "cutoff": "2011-03-01",
+      "gain_over_recency_rule_95ci": {
+        "bg_nbd": [
+          0.113,
+          0.204
+        ],
+        "lightgbm": [
+          0.1027,
+          0.2037
+        ],
+        "value_only": [
+          -0.0057,
+          0.0357
+        ],
+        "weibull_aft": [
+          0.0709,
+          0.2137
+        ]
+      },
+      "lost_value_total": 291700.88,
+      "scores": {
+        "bg_nbd": {
+          "brier": 0.18288,
+          "capture@10": 0.555594,
+          "capture@20": 0.795474,
+          "ece": 0.10676,
+          "pr_auc": 0.845032,
+          "roc_auc": 0.784777
+        },
+        "lightgbm": {
+          "brier": 0.176485,
+          "capture@10": 0.554362,
+          "capture@20": 0.78083,
+          "ece": 0.037799,
+          "pr_auc": 0.827262,
+          "roc_auc": 0.768621
+        },
+        "recency_rule": {
+          "brier": 0.198583,
+          "capture@10": 0.400398,
+          "capture@20": 0.708943,
+          "ece": 0.06204,
+          "pr_auc": 0.810727,
+          "roc_auc": 0.729397
+        },
+        "value_only": {
+          "brier": 0.245758,
+          "capture@10": 0.412993,
+          "capture@20": 0.699409,
+          "ece": 0.133694,
+          "pr_auc": 0.648715,
+          "roc_auc": 0.5
+        },
+        "weibull_aft": {
+          "brier": 0.188967,
+          "capture@10": 0.541657,
+          "capture@20": 0.769262,
+          "ece": 0.134068,
+          "pr_auc": 0.846091,
+          "roc_auc": 0.785119
+        }
+      }
+    },
+    {
+      "audit": [
+        {
+          "check": "label_derivation",
+          "status": "PASS",
+          "summary": "No single feature threshold reproduces the label."
+        },
+        {
+          "check": "single_feature_oracle",
+          "status": "PASS",
+          "summary": "Strongest single feature is 'btyd_x' (ROC-AUC 0.769); none is an oracle."
+        },
+        {
+          "check": "point_in_time",
+          "status": "PASS",
+          "summary": "Every feature is identical when recomputed from pre-cutoff rows only."
+        },
+        {
+          "check": "window_overlap",
+          "status": "PASS",
+          "summary": "The label window starts where the features stop."
+        }
+      ],
+      "churn_rate": 0.646029,
+      "customers": 4797,
+      "cutoff": "2011-05-01",
+      "gain_over_recency_rule_95ci": {
+        "bg_nbd": [
+          0.0866,
+          0.1647
+        ],
+        "lightgbm": [
+          0.0824,
+          0.1635
+        ],
+        "value_only": [
+          -0.0529,
+          -0.0099
+        ],
+        "weibull_aft": [
+          0.0838,
+          0.159
+        ]
+      },
+      "lost_value_total": 295593.62,
+      "scores": {
+        "bg_nbd": {
+          "brier": 0.167628,
+          "capture@10": 0.50997,
+          "capture@20": 0.783237,
+          "ece": 0.063665,
+          "pr_auc": 0.870308,
+          "roc_auc": 0.809721
+        },
+        "lightgbm": {
+          "brier": 0.176629,
+          "capture@10": 0.505151,
+          "capture@20": 0.75448,
+          "ece": 0.063241,
+          "pr_auc": 0.837844,
+          "roc_auc": 0.780099
+        },
+        "recency_rule": {
+          "brier": 0.185853,
+          "capture@10": 0.382296,
+          "capture@20": 0.6415,
+          "ece": 0.04355,
+          "pr_auc": 0.839833,
+          "roc_auc": 0.763723
+        },
+        "value_only": {
+          "brier": 0.236428,
+          "capture@10": 0.35033,
+          "capture@20": 0.650395,
+          "ece": 0.088049,
+          "pr_auc": 0.646029,
+          "roc_auc": 0.5
+        },
+        "weibull_aft": {
+          "brier": 0.173143,
+          "capture@10": 0.505125,
+          "capture@20": 0.765258,
+          "ece": 0.068237,
+          "pr_auc": 0.862281,
+          "roc_auc": 0.79784
+        }
+      }
+    },
+    {
+      "audit": [
+        {
+          "check": "label_derivation",
+          "status": "PASS",
+          "summary": "No single feature threshold reproduces the label."
+        },
+        {
+          "check": "single_feature_oracle",
+          "status": "PASS",
+          "summary": "Strongest single feature is 'recency_days' (ROC-AUC 0.778); none is an oracle."
+        },
+        {
+          "check": "point_in_time",
+          "status": "PASS",
+          "summary": "Every feature is identical when recomputed from pre-cutoff rows only."
+        },
+        {
+          "check": "window_overlap",
+          "status": "PASS",
+          "summary": "The label window starts where the features stop."
+        }
+      ],
+      "churn_rate": 0.658892,
+      "customers": 5016,
+      "cutoff": "2011-07-01",
+      "gain_over_recency_rule_95ci": {
+        "bg_nbd": [
+          0.0914,
+          0.1697
+        ],
+        "lightgbm": [
+          0.0947,
+          0.1957
+        ],
+        "value_only": [
+          -0.0377,
+          0.0132
+        ],
+        "weibull_aft": [
+          0.0807,
+          0.167
+        ]
+      },
+      "lost_value_total": 330794.38,
+      "scores": {
+        "bg_nbd": {
+          "brier": 0.157465,
+          "capture@10": 0.534547,
+          "capture@20": 0.772017,
+          "ece": 0.042725,
+          "pr_auc": 0.881227,
+          "roc_auc": 0.821735
+        },
+        "lightgbm": {
+          "brier": 0.157875,
+          "capture@10": 0.542458,
+          "capture@20": 0.778874,
+          "ece": 0.029331,
+          "pr_auc": 0.864292,
+          "roc_auc": 0.812171
+        },
+        "recency_rule": {
+          "brier": 0.177015,
+          "capture@10": 0.403757,
+          "capture@20": 0.662614,
+          "ece": 0.031025,
+          "pr_auc": 0.857008,
+          "roc_auc": 0.778102
+        },
+        "value_only": {
+          "brier": 0.231362,
+          "capture@10": 0.393803,
+          "capture@20": 0.659704,
+          "ece": 0.08129,
+          "pr_auc": 0.658892,
+          "roc_auc": 0.5
+        },
+        "weibull_aft": {
+          "brier": 0.164829,
+          "capture@10": 0.526024,
+          "capture@20": 0.766413,
+          "ece": 0.05732,
+          "pr_auc": 0.874539,
+          "roc_auc": 0.808703
+        }
+      }
+    },
+    {
+      "audit": [
+        {
+          "check": "label_derivation",
+          "status": "PASS",
+          "summary": "No single feature threshold reproduces the label."
+        },
+        {
+          "check": "single_feature_oracle",
+          "status": "PASS",
+          "summary": "Strongest single feature is 'recency_days' (ROC-AUC 0.762); none is an oracle."
+        },
+        {
+          "check": "point_in_time",
+          "status": "PASS",
+          "summary": "Every feature is identical when recomputed from pre-cutoff rows only."
+        },
+        {
+          "check": "window_overlap",
+          "status": "PASS",
+          "summary": "The label window starts where the features stop."
+        }
+      ],
+      "churn_rate": 0.564878,
+      "customers": 5256,
+      "cutoff": "2011-09-10",
+      "gain_over_recency_rule_95ci": {
+        "bg_nbd": [
+          0.133,
+          0.222
+        ],
+        "lightgbm": [
+          0.1534,
+          0.249
+        ],
+        "value_only": [
+          -0.0493,
+          0.0066
+        ],
+        "weibull_aft": [
+          0.1316,
+          0.2149
+        ]
+      },
+      "lost_value_total": 255731.24,
+      "scores": {
+        "bg_nbd": {
+          "brier": 0.184333,
+          "capture@10": 0.637377,
+          "capture@20": 0.841593,
+          "ece": 0.073749,
+          "pr_auc": 0.818185,
+          "roc_auc": 0.800743
+        },
+        "lightgbm": {
+          "brier": 0.193666,
+          "capture@10": 0.65494,
+          "capture@20": 0.883311,
+          "ece": 0.112708,
+          "pr_auc": 0.813046,
+          "roc_auc": 0.799216
+        },
+        "recency_rule": {
+          "brier": 0.212148,
+          "capture@10": 0.450566,
+          "capture@20": 0.723037,
+          "ece": 0.126368,
+          "pr_auc": 0.793189,
+          "roc_auc": 0.762072
+        },
+        "value_only": {
+          "brier": 0.246581,
+          "capture@10": 0.429814,
+          "capture@20": 0.737862,
+          "ece": 0.029125,
+          "pr_auc": 0.564878,
+          "roc_auc": 0.5
+        },
+        "weibull_aft": {
+          "brier": 0.191574,
+          "capture@10": 0.624859,
+          "capture@20": 0.830718,
+          "ece": 0.073741,
+          "pr_auc": 0.808672,
+          "roc_auc": 0.785174
+        }
+      }
+    }
+  ],
+  "protocol": {
+    "budgets": [
+      0.1,
+      0.2
+    ],
+    "horizon_days": 90,
+    "ranking": "P(churn) x value_at_risk (net spend in the horizon before the cutoff)",
+    "test_cutoffs": [
+      "2011-03-01",
+      "2011-05-01",
+      "2011-07-01",
+      "2011-09-10"
+    ],
+    "train_snapshots": {
+      "2011-03-01": 7,
+      "2011-05-01": 9,
+      "2011-07-01": 11,
+      "2011-09-10": 13
+    }
+  },
+  "provenance": {
+    "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "git_commit": "f7283020c560c806d7ea6f94e4a76aeba8805abd",
+    "git_dirty": true,
+    "libraries": {
+      "duckdb": "2.0.1",
+      "numpy": "2.5.5",
+      "polars": "2.2.0",
+      "scikit-learn": "1.9.1"
+    },
+    "python": "3.12.16",
+    "seed": 20261127
+  },
+  "summary": {
+    "bg_nbd": {
+      "brier": {
+        "mean": 0.173076,
+        "std": 0.011138
+      },
+      "capture@10": {
+        "mean": 0.559372,
+        "std": 0.047843
+      },
+      "capture@20": {
+        "mean": 0.79808,
+        "std": 0.026456
+      },
+      "ece": {
+        "mean": 0.071725,
+        "std": 0.023117
+      },
+      "pr_auc": {
+        "mean": 0.853688,
+        "std": 0.024341
+      },
+      "roc_auc": {
+        "mean": 0.804244,
+        "std": 0.013483
+      },
+      "top_list_jaccard": [
+        0.2629,
+        0.2853,
+        0.2537
+      ]
+    },
+    "lightgbm": {
+      "brier": {
+        "mean": 0.176164,
+        "std": 0.01266
+      },
+      "capture@10": {
+        "mean": 0.564228,
+        "std": 0.05543
+      },
+      "capture@20": {
+        "mean": 0.799374,
+        "std": 0.049561
+      },
+      "ece": {
+        "mean": 0.06077,
+        "std": 0.03248
+      },
+      "pr_auc": {
+        "mean": 0.835611,
+        "std": 0.018751
+      },
+      "roc_auc": {
+        "mean": 0.790027,
+        "std": 0.016819
+      },
+      "top_list_jaccard": [
+        0.2279,
+        0.2109,
+        0.1995
+      ]
+    },
+    "recency_rule": {
+      "brier": {
+        "mean": 0.1934,
+        "std": 0.013264
+      },
+      "capture@10": {
+        "mean": 0.409254,
+        "std": 0.025209
+      },
+      "capture@20": {
+        "mean": 0.684024,
+        "std": 0.033203
+      },
+      "ece": {
+        "mean": 0.065746,
+        "std": 0.036698
+      },
+      "pr_auc": {
+        "mean": 0.825189,
+        "std": 0.024799
+      },
+      "roc_auc": {
+        "mean": 0.758323,
+        "std": 0.017827
+      },
+      "top_list_jaccard": [
+        0.3787,
+        0.4049,
+        0.393
+      ]
+    },
+    "value_only": {
+      "brier": {
+        "mean": 0.240032,
+        "std": 0.0064
+      },
+      "capture@10": {
+        "mean": 0.396735,
+        "std": 0.029667
+      },
+      "capture@20": {
+        "mean": 0.686843,
+        "std": 0.034734
+      },
+      "ece": {
+        "mean": 0.08304,
+        "std": 0.037084
+      },
+      "pr_auc": {
+        "mean": 0.629629,
+        "std": 0.03769
+      },
+      "roc_auc": {
+        "mean": 0.5,
+        "std": 0.0
+      },
+      "top_list_jaccard": [
+        0.4229,
+        0.4679,
+        0.4258
+      ]
+    },
+    "verdict": {
+      "baseline": "recency_rule",
+      "metric": "capture@10",
+      "models": {
+        "bg_nbd": {
+          "beats_baseline": true,
+          "folds": 4,
+          "folds_with_95ci_above_zero": 4,
+          "folds_won": 4,
+          "mean_difference": 0.150118
+        },
+        "lightgbm": {
+          "beats_baseline": true,
+          "folds": 4,
+          "folds_with_95ci_above_zero": 4,
+          "folds_won": 4,
+          "mean_difference": 0.154973
+        },
+        "weibull_aft": {
+          "beats_baseline": true,
+          "folds": 4,
+          "folds_with_95ci_above_zero": 4,
+          "folds_won": 4,
+          "mean_difference": 0.140162
+        }
+      },
+      "statement": "bg_nbd, lightgbm, weibull_aft beat the tuned recency rule on capture@10 in every fold (paired bootstrap 95% CI of the gain above zero).",
+      "value_only_capture@10": 0.396735
+    },
+    "weibull_aft": {
+      "brier": {
+        "mean": 0.179628,
+        "std": 0.011079
+      },
+      "capture@10": {
+        "mean": 0.549416,
+        "std": 0.045444
+      },
+      "capture@20": {
+        "mean": 0.782913,
+        "std": 0.027639
+      },
+      "ece": {
+        "mean": 0.083341,
+        "std": 0.029877
+      },
+      "pr_auc": {
+        "mean": 0.847896,
+        "std": 0.024792
+      },
+      "roc_auc": {
+        "mean": 0.794209,
+        "std": 0.009843
+      },
+      "top_list_jaccard": [
+        0.2312,
+        0.2446,
+        0.1981
+      ]
+    }
+  }
+}

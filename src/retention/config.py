@@ -195,3 +195,61 @@ def load_audit_config(path: Path = DEFAULT_CONFIG_PATH) -> AuditConfig:
         honest_cutoff=dates["honest_cutoff"],
         legacy_start=dates["legacy_start"],
     )
+
+
+DEFAULT_BENCH_CONFIG_PATH = CONFIG_DIR / "bench.toml"
+
+
+@dataclass(frozen=True, slots=True)
+class BenchConfig:
+    """RetentionBench protocol settings."""
+
+    test_cutoffs: tuple[date, ...]
+    train_start: date
+    train_step_days: int
+    budgets: tuple[float, ...]
+    ece_bins: int
+    too_good_auc: float
+
+    def __post_init__(self) -> None:
+        """Reject settings that would make the protocol meaningless."""
+        if not self.test_cutoffs:
+            msg = "bench.test_cutoffs must not be empty"
+            raise ConfigError(msg)
+        if any(c <= self.train_start for c in self.test_cutoffs):
+            msg = "every bench.test_cutoffs entry must be after bench.train_start"
+            raise ConfigError(msg)
+        if not all(0.0 < b <= 1.0 for b in self.budgets) or not self.budgets:
+            msg = "bench.budgets must be fractions in (0, 1]"
+            raise ConfigError(msg)
+        if self.train_step_days <= 0 or self.ece_bins < 2:
+            msg = "bench.train_step_days must be positive and bench.ece_bins at least 2"
+            raise ConfigError(msg)
+
+
+def load_bench_config(path: Path = DEFAULT_BENCH_CONFIG_PATH) -> BenchConfig:
+    """Read and validate ``configs/bench.toml``."""
+    raw = _read_toml(path)
+    bench = _table(raw, "bench", path)
+    cutoffs: Any = bench.get("test_cutoffs")
+    items: list[Any] = cutoffs if isinstance(cutoffs, list) else [None]  # pyright: ignore[reportUnknownVariableType]
+    if not all(isinstance(c, date) and not isinstance(c, datetime) for c in items):
+        msg = "'bench.test_cutoffs' must be a list of TOML dates"
+        raise ConfigError(msg)
+    start = bench.get("train_start")
+    if not isinstance(start, date) or isinstance(start, datetime):
+        msg = "'bench.train_start' must be a TOML date"
+        raise ConfigError(msg)
+    budgets: Any = bench.get("budgets")
+    blist: list[Any] = budgets if isinstance(budgets, list) else [None]  # pyright: ignore[reportUnknownVariableType]
+    if not all(isinstance(b, float) for b in blist):
+        msg = "'bench.budgets' must be a list of numbers"
+        raise ConfigError(msg)
+    return BenchConfig(
+        test_cutoffs=tuple(c for c in items if isinstance(c, date)),
+        train_start=start,
+        train_step_days=_require_int(bench, "train_step_days", "bench"),
+        budgets=tuple(float(b) for b in blist),
+        ece_bins=_require_int(bench, "ece_bins", "bench"),
+        too_good_auc=_require_float(bench, "too_good_auc", "bench"),
+    )

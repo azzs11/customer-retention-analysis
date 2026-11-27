@@ -10,6 +10,9 @@
           "evidence": {
             "stump_balanced_accuracy": {
               "avg_order_value": 0.5776,
+              "btyd_T": 0.5602,
+              "btyd_tx": 0.6623,
+              "btyd_x": 0.6881,
               "frequency": 0.6847,
               "gap_trend": 0.5707,
               "gross_revenue": 0.6806,
@@ -32,6 +35,9 @@
           "evidence": {
             "auc": {
               "avg_order_value": 0.5994,
+              "btyd_T": 0.5476,
+              "btyd_tx": 0.7224,
+              "btyd_x": 0.7476,
               "frequency": 0.747,
               "gap_trend": 0.5138,
               "gross_revenue": 0.7405,
@@ -76,31 +82,31 @@
         {
           "check": "shuffle_test",
           "evidence": {
-            "auc_on_shuffled_labels": 0.4939,
+            "auc_on_shuffled_labels": 0.4959,
             "customers": 5256,
             "folds": [
-              0.4857,
-              0.5135,
-              0.4912,
-              0.4878,
-              0.491
+              0.4996,
+              0.5189,
+              0.4848,
+              0.4914,
+              0.485
             ],
             "rows": 5256
           },
           "leakage_type": "L1.4/L3.2: duplicates or non-independence across the split",
           "status": "PASS",
-          "summary": "With shuffled labels AUC falls to 0.494, i.e. chance."
+          "summary": "With shuffled labels AUC falls to 0.496, i.e. chance."
         },
         {
           "check": "too_good_to_be_true",
           "evidence": {
             "ceiling": 0.98,
             "metric": "held-out ROC-AUC",
-            "value": 0.7743
+            "value": 0.7751
           },
           "leakage_type": "symptom: implausible performance",
           "status": "PASS",
-          "summary": "held-out ROC-AUC = 0.774 is plausible."
+          "summary": "held-out ROC-AUC = 0.775 is plausible."
         }
       ]
     },
@@ -202,28 +208,31 @@
     }
   },
   "honest": {
-    "accuracy": 0.7291,
+    "accuracy": 0.7186,
     "churn_rate": 0.5649,
     "churned": 2969,
     "customers": 5256,
     "cutoff": "2011-09-10T00:00:00",
     "feature_importances": {
-      "avg_order_value": 0.0917,
-      "frequency": 0.0492,
-      "gap_trend": 0.0493,
-      "gross_revenue": 0.1142,
-      "last_gap_days": 0.0686,
-      "mean_gap_days": 0.0785,
-      "net_revenue": 0.1232,
-      "recency_days": 0.1736,
-      "return_rate": 0.0416,
-      "std_gap_days": 0.1042,
-      "tenure_days": 0.1059
+      "avg_order_value": 0.0798,
+      "btyd_T": 0.0776,
+      "btyd_tx": 0.0517,
+      "btyd_x": 0.0456,
+      "frequency": 0.0499,
+      "gap_trend": 0.0434,
+      "gross_revenue": 0.0934,
+      "last_gap_days": 0.0576,
+      "mean_gap_days": 0.0611,
+      "net_revenue": 0.095,
+      "recency_days": 0.1556,
+      "return_rate": 0.0363,
+      "std_gap_days": 0.077,
+      "tenure_days": 0.076
     },
     "label_window_end": "2011-12-09T00:00:00",
     "majority_class_accuracy": 0.5646,
     "recency_only_roc_auc": 0.7732,
-    "roc_auc": 0.7743
+    "roc_auc": 0.7751
   },
   "legacy": {
     "accuracy": 1.0,
@@ -243,7 +252,7 @@
   },
   "provenance": {
     "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
-    "git_commit": "e67a813227be2b9ee7f21907ac6369cc47146a18",
+    "git_commit": "f7283020c560c806d7ea6f94e4a76aeba8805abd",
     "git_dirty": true,
     "libraries": {
       "duckdb": "2.0.1",

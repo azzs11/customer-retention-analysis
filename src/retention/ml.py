@@ -6,6 +6,7 @@ Only this module touches sklearn directly, so the rest of the package stays stri
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -83,3 +84,78 @@ def roc_auc(y: IntArray, score: FloatArray) -> float:
 def accuracy(y: IntArray, pred: IntArray) -> float:
     """Share of correct predictions."""
     return float(accuracy_score(y, pred))
+
+
+def average_precision(y: IntArray, score: FloatArray) -> float:
+    """Area under the precision-recall curve (average precision)."""
+    from sklearn.metrics import average_precision_score
+
+    return float(average_precision_score(y, score))
+
+
+@dataclass(frozen=True, slots=True)
+class Isotonic:
+    """A fitted monotone map from a score to a probability."""
+
+    _model: object
+
+    def __call__(self, score: FloatArray) -> FloatArray:
+        """Map scores to calibrated probabilities."""
+        return np.asarray(self._model.predict(score), dtype=np.float64)  # type: ignore[attr-defined]
+
+
+def fit_isotonic(score: FloatArray, y: IntArray, increasing: bool = True) -> Isotonic:
+    """Fit isotonic regression of ``y`` on ``score`` (clipped to the training range)."""
+    from sklearn.isotonic import IsotonicRegression
+
+    keep = ~np.isnan(score)
+    model = IsotonicRegression(increasing=increasing, out_of_bounds="clip", y_min=0.0, y_max=1.0)
+    model.fit(score[keep], y[keep])
+    return Isotonic(model)
+
+
+@dataclass(frozen=True, slots=True)
+class Booster:
+    """A fitted LightGBM classifier."""
+
+    _model: object
+
+    def proba(self, x: FloatArray) -> FloatArray:
+        """Uncalibrated probability of the positive class."""
+        return np.asarray(self._model.predict_proba(x), dtype=np.float64)[:, 1]  # type: ignore[attr-defined]
+
+
+def fit_lightgbm(x: FloatArray, y: IntArray, seed: int) -> Booster:
+    """Gradient boosting with fixed, conservative settings; deterministic given the seed."""
+    from lightgbm import LGBMClassifier
+
+    model = LGBMClassifier(
+        n_estimators=300,
+        learning_rate=0.03,
+        num_leaves=31,
+        min_child_samples=50,
+        subsample=0.8,
+        subsample_freq=1,
+        colsample_bytree=0.8,
+        random_state=seed,
+        deterministic=True,
+        force_row_wise=True,
+        n_jobs=1,
+        verbose=-1,
+    )
+    model.fit(x, y)
+    return Booster(model)
+
+
+def minimise(objective: Callable[[FloatArray], float], x0: FloatArray) -> FloatArray:
+    """Minimise a smooth objective: Nelder-Mead to get close, then L-BFGS-B to polish."""
+    from scipy.optimize import minimize
+
+    coarse = minimize(
+        objective,
+        x0=x0,
+        method="Nelder-Mead",
+        options={"maxiter": 8000, "xatol": 1e-6, "fatol": 1e-10},
+    )
+    fine = minimize(objective, x0=coarse.x, method="L-BFGS-B")
+    return np.asarray(fine.x, dtype=np.float64)

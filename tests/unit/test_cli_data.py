@@ -92,3 +92,24 @@ def test_audit_writes_results(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -
     assert r.exit_code == 0, r.output
     assert "legacy (original pipeline): FAIL" in r.stdout
     assert '"provenance"' in out.read_text()
+
+
+def test_bench_command(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import retention.config as config
+    from retention.data.clean import clean
+    from tests.bench.conftest import BENCH
+    from tests.factories import synthetic_shop
+
+    r = runner.invoke(app, ["bench"])
+    assert r.exit_code == 1
+    paths.CLEAN_PARQUET.parent.mkdir(parents=True)
+    clean(synthetic_shop(n_customers=250, seed=5), config.load_data_config())[0].write_parquet(
+        paths.CLEAN_PARQUET
+    )
+    out = data_dir / "results" / "bench.json"
+    monkeypatch.setattr(paths, "BENCH_JSON", out)
+    monkeypatch.setattr(config, "load_bench_config", lambda: BENCH)
+    r = runner.invoke(app, ["bench"])
+    assert r.exit_code == 0, r.output
+    assert "recency rule" in r.stdout
+    assert '"verdict"' in out.read_text()

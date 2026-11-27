@@ -121,3 +121,36 @@ def test_invalid_audit_configs(tmp_path: Path, body: str, message: str) -> None:
 
     with pytest.raises(ConfigError, match=message):
         load_audit_config(write(tmp_path, body))
+
+
+def test_bench_config_loads() -> None:
+    from retention.config import load_bench_config
+
+    cfg = load_bench_config()
+    assert len(cfg.test_cutoffs) == 4
+    assert cfg.budgets == (0.1, 0.2)
+
+
+BENCH_OK = (
+    "[bench]\ntest_cutoffs=[2011-03-01]\ntrain_start=2010-06-01\ntrain_step_days=30\n"
+    "budgets=[0.1]\nece_bins=10\ntoo_good_auc=0.95\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("test_cutoffs=[2011-03-01]", "test_cutoffs=['x']", "list of TOML dates"),
+        ("test_cutoffs=[2011-03-01]", "test_cutoffs=[]", "must not be empty"),
+        ("test_cutoffs=[2011-03-01]", "test_cutoffs=[2010-01-01]", "after bench.train_start"),
+        ("train_start=2010-06-01", "train_start='x'", "must be a TOML date"),
+        ("budgets=[0.1]", "budgets=[1]", "list of numbers"),
+        ("budgets=[0.1]", "budgets=[1.5]", "fractions"),
+        ("ece_bins=10", "ece_bins=1", "ece_bins"),
+    ],
+)
+def test_invalid_bench_configs(tmp_path: Path, old: str, new: str, message: str) -> None:
+    from retention.config import load_bench_config
+
+    with pytest.raises(ConfigError, match=message):
+        load_bench_config(write(tmp_path, BENCH_OK.replace(old, new)))

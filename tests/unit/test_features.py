@@ -53,6 +53,8 @@ def test_hand_computed_values(tx: pl.DataFrame) -> None:
     assert row["last_gap_days"] == 20
     assert row["gap_trend"] == pytest.approx(20 / 15)
     assert row["return_rate"] == pytest.approx(0.2)
+    # purchase days Jan 1, Jan 11, Jan 31 -> 2 repeat days, t_x = 30, T = 59
+    assert (row["btyd_x"], row["btyd_tx"], row["btyd_T"]) == (2, 30, 59)
 
 
 def test_single_purchase_customer_has_null_gaps_and_zero_returns(tx: pl.DataFrame) -> None:
@@ -70,8 +72,8 @@ def test_cutoff_is_exclusive(tx: pl.DataFrame) -> None:
 
 def test_every_group_contributes_columns(tx: pl.DataFrame) -> None:
     f = build(tx, CUTOFF)
-    assert len(FEATURE_GROUPS) == 6
-    assert f.width == 12
+    assert len(FEATURE_GROUPS) == 7
+    assert f.width == 15
 
 
 def test_empty_history_gives_empty_frame(tx: pl.DataFrame) -> None:

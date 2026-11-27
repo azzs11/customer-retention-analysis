@@ -12,7 +12,15 @@ from importlib import resources
 import duckdb
 import polars as pl
 
-FEATURE_GROUPS: tuple[str, ...] = ("recency", "frequency", "monetary", "tenure", "gaps", "returns")
+FEATURE_GROUPS: tuple[str, ...] = (
+    "recency",
+    "frequency",
+    "monetary",
+    "tenure",
+    "gaps",
+    "returns",
+    "btyd",
+)
 
 
 def _sql(name: str) -> str:
@@ -30,7 +38,9 @@ def build(transactions: pl.DataFrame, cutoff: datetime) -> pl.DataFrame:
 
     ``cutoff`` is exclusive: a line timestamped exactly at the cutoff is not seen.
     """
-    con = duckdb.connect(":memory:")
+    # One thread: parallel float aggregation sums in a varying order, which changes the last
+    # bits between runs and can flip a downstream tree split. Reproducibility beats ~0.2 s.
+    con = duckdb.connect(":memory:", config={"threads": 1})
     try:
         con.register("tx", transactions)
         con.execute(_sql("_scope"), {"cutoff": cutoff})

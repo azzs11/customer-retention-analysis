@@ -2,8 +2,8 @@
 
 **Verdict.** The original model's 100% accuracy came from target leakage and from defining churn in
 the same window the features describe. Redone honestly, the same model family scores ROC-AUC
-**0.774**, and Recency on its own scores **0.773**: on this task, the model so far adds almost
-nothing over a recency rule.
+**0.775**, and Recency on its own scores **0.773**. Measured by ROC-AUC the model adds almost
+nothing over recency; measured in revenue it does (see [RetentionBench](benchmark.md)).
 
 Every number on this page comes from `results/autopsy.json`; rerun with `uv run retention audit`.
 
@@ -45,8 +45,8 @@ which is strong evidence the rebuild is faithful.
 | single_feature_oracle | **FAIL** (Recency, AUC 1.000) | PASS (recency, 0.762) | A single feature solves the task alone |
 | point_in_time | SKIP | PASS | No future rows exist after the snapshot; the time problem is in the label |
 | window_overlap | **FAIL** | PASS | The label comes from the same window as the features, so nothing is forecast |
-| shuffle_test | PASS (0.498) | PASS (0.494) | No row duplication across folds; this was not the problem |
-| too_good_to_be_true | **FAIL** (accuracy 1.000) | PASS (AUC 0.774) | The symptom that should have triggered the investigation |
+| shuffle_test | PASS (0.498) | PASS (0.496) | No row duplication across folds; this was not the problem |
+| too_good_to_be_true | **FAIL** (accuracy 1.000) | PASS (AUC 0.775) | The symptom that should have triggered the investigation |
 
 Leakage types follow Kapoor & Narayanan (2023): the first two are *L2, illegitimate features*;
 window overlap is *L3.1, temporal leakage*.
@@ -76,8 +76,8 @@ That model was trained on the same leaky label, so it did not fix the problem ei
 |---|---|
 | Customers | 5,256 |
 | Churn rate | 56.5% |
-| Held-out accuracy | 72.9% (always predicting "churn": 56.5%) |
-| Held-out ROC-AUC | **0.774** |
+| Held-out accuracy | 71.9% (always predicting "churn": 56.5%) |
+| Held-out ROC-AUC | **0.775** |
 | Recency alone, ROC-AUC | **0.773** |
 
 The churn rate is higher than the original 33.4% because the question changed: from "has this
@@ -87,8 +87,8 @@ customers who are recent now but will not return.
 ## 6. What changes because of this
 
 - The Auditor runs before any benchmark result is written; a failed check stops the run.
-- RetentionBench (P3) must beat a *tuned recency rule*, not a majority-class baseline; this
-  autopsy suggests that will be hard.
+- RetentionBench must beat a *tuned recency rule*, not a majority-class baseline. It does, by
+  about 15 points of lost-revenue capture ([benchmark](benchmark.md)).
 - `src/retention/legacy/` is frozen. `tests/audit/test_legacy_fails.py` asserts it still fails.
 
 ## Limits

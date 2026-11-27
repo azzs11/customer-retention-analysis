@@ -1,0 +1,32 @@
+.DEFAULT_GOAL := help
+UV ?= uv
+
+.PHONY: help install lint format typecheck test check hooks clean
+
+help: ## List targets
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
+
+install: ## Install locked dependencies
+	$(UV) sync --locked
+
+lint: ## Lint and check formatting
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+
+format: ## Auto-fix lint issues and format
+	$(UV) run ruff check --fix .
+	$(UV) run ruff format .
+
+typecheck: ## Static type check (strict on src/retention)
+	$(UV) run pyright
+
+test: ## Run tests with coverage gate
+	$(UV) run pytest
+
+check: lint typecheck test ## Everything CI runs
+
+hooks: ## Install pre-commit hooks
+	$(UV) run pre-commit install
+
+clean: ## Remove caches
+	rm -rf .pytest_cache .ruff_cache .coverage htmlcov dist build

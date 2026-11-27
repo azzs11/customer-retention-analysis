@@ -1,0 +1,7 @@
+# Single source of truth for study parameters. Code must never hard-code these values.
+
+[study]
+# Days after a cutoff in which a purchase counts as "retained".
+horizon_days = 90
+# Global random seed for every stochastic step.
+seed = 20261127

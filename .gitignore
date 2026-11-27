@@ -1,18 +1,37 @@
-# Data files
-data/raw/
+# Data: never committed; fetched by `retention fetch`
+data/
 *.xlsx
 *.csv
+*.parquet
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.parquet
 
-# Python
+# Models: pickles are banned; artifacts are rebuilt by command
+*.pkl
+*.pickle
+*.joblib
+artifacts/
+
+# Python / uv
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.venv/
 venv/
 *.egg-info/
+dist/
+build/
 
-# Jupyter
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
 .ipynb_checkpoints/
 
-# OS
+# OS / editors
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/

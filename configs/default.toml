@@ -5,3 +5,24 @@
 horizon_days = 90
 # Global random seed for every stochastic step.
 seed = 20261127
+
+[audit]
+# Label-derivation: a one-split rule on a single feature reproducing the label this well
+# (balanced accuracy) means the feature defines the label.
+derivation_fail = 0.99
+# Single-feature oracle: ROC-AUC of one feature alone.
+oracle_warn = 0.90
+oracle_fail = 0.98
+# Shuffle test: cross-validated AUC on permuted labels must stay within this margin of 0.5.
+shuffle_margin = 0.05
+shuffle_folds = 5
+# Too-good-to-be-true gate on a headline metric (accuracy or ROC-AUC).
+too_good = 0.98
+
+[autopsy]
+# Honest redo: features strictly before this date, label = any purchase in the next horizon_days.
+# 2011-09-10 + 90 days ends on the last day of data (2011-12-09).
+honest_cutoff = 2011-09-10
+# The original analysis used the one-year UCI "Online Retail" file, which is the 2010-2011 sheet
+# of Online Retail II. Rows from this date reproduce its 4,338 customers and 1,449 "churned".
+legacy_start = 2010-12-01

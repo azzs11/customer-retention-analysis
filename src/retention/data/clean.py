@@ -134,9 +134,8 @@ def clean(raw: pl.DataFrame, cfg: DataConfig) -> tuple[pl.DataFrame, CleaningRep
     df = pl.concat([purchases, cancels], how="diagonal")
     report.record("unbacked_cancellation", before, df)
 
-    df = (
-        df.select(list(CLEAN_SCHEMA.columns))
-        .sort(["invoice_ts", "invoice", "stock_code", "quantity"])
+    df = df.select(list(CLEAN_SCHEMA.columns)).sort(
+        ["invoice_ts", "invoice", "stock_code", "quantity"]
     )
     report.rows_out = df.height
     return CLEAN_SCHEMA.validate(df), report

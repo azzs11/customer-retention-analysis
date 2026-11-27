@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import tomllib
 from dataclasses import dataclass
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -130,4 +131,67 @@ def load_data_config(path: Path = DEFAULT_DATA_CONFIG_PATH) -> DataConfig:
         member=_require_str(source, "member", "source"),
         non_product_codes=_require_str_list(cleaning, "non_product_codes", "cleaning"),
         non_product_prefixes=_require_str_list(cleaning, "non_product_prefixes", "cleaning"),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class AuditConfig:
+    """Thresholds for the Leakage Auditor and the autopsy's honest cutoff."""
+
+    derivation_fail: float
+    oracle_warn: float
+    oracle_fail: float
+    shuffle_margin: float
+    shuffle_folds: int
+    too_good: float
+    honest_cutoff: date
+    legacy_start: date
+
+    def __post_init__(self) -> None:
+        """Keep thresholds inside the ranges where they mean something."""
+        for name in ("derivation_fail", "oracle_warn", "oracle_fail", "too_good"):
+            value = getattr(self, name)
+            if not 0.5 < value <= 1.0:
+                msg = f"audit.{name} must be in (0.5, 1], got {value}"
+                raise ConfigError(msg)
+        if self.oracle_warn > self.oracle_fail:
+            msg = "audit.oracle_warn must not exceed audit.oracle_fail"
+            raise ConfigError(msg)
+        if not 0.0 < self.shuffle_margin < 0.5:
+            msg = f"audit.shuffle_margin must be in (0, 0.5), got {self.shuffle_margin}"
+            raise ConfigError(msg)
+        if self.shuffle_folds < 2:
+            msg = f"audit.shuffle_folds must be at least 2, got {self.shuffle_folds}"
+            raise ConfigError(msg)
+
+
+def _require_float(table: dict[str, Any], key: str, section: str) -> float:
+    value = table.get(key)
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        msg = f"'{section}.{key}' must be a number"
+        raise ConfigError(msg)
+    return float(value)
+
+
+def load_audit_config(path: Path = DEFAULT_CONFIG_PATH) -> AuditConfig:
+    """Read the ``[audit]`` and ``[autopsy]`` tables."""
+    raw = _read_toml(path)
+    audit = _table(raw, "audit", path)
+    autopsy = _table(raw, "autopsy", path)
+    dates: dict[str, date] = {}
+    for key in ("honest_cutoff", "legacy_start"):
+        value = autopsy.get(key)
+        if not isinstance(value, date) or isinstance(value, datetime):
+            msg = f"'autopsy.{key}' must be a TOML date (YYYY-MM-DD)"
+            raise ConfigError(msg)
+        dates[key] = value
+    return AuditConfig(
+        derivation_fail=_require_float(audit, "derivation_fail", "audit"),
+        oracle_warn=_require_float(audit, "oracle_warn", "audit"),
+        oracle_fail=_require_float(audit, "oracle_fail", "audit"),
+        shuffle_margin=_require_float(audit, "shuffle_margin", "audit"),
+        shuffle_folds=_require_int(audit, "shuffle_folds", "audit"),
+        too_good=_require_float(audit, "too_good", "audit"),
+        honest_cutoff=dates["honest_cutoff"],
+        legacy_start=dates["legacy_start"],
     )

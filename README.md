@@ -22,8 +22,12 @@ and £250k+ of savable revenue. On review:
   importances did not match the 72% figure;
 - nothing in the code computed the £250k figure.
 
-The original notebooks, app and figures are preserved unchanged in [`legacy/`](legacy/) as
-evidence for a published autopsy of what went wrong.
+The original notebooks, app and figures are preserved unchanged in [`legacy/`](legacy/).
+
+**[Case 001: the autopsy](docs/autopsy.md).** Rebuilt faithfully, the original pipeline reproduces
+100% accuracy and fails 4 of 6 leakage checks. Redone with features before a cutoff and a label
+from the 90 days after it, the same model scores ROC-AUC 0.774, against 0.773 for Recency alone
+(`results/autopsy.json`, `uv run retention audit`).
 
 ## Roadmap
 
@@ -31,8 +35,8 @@ evidence for a published autopsy of what went wrong.
 |---|---|
 | P0 | Reproducible project foundation, tooling and CI ✓ |
 | P1 | Data fetch, schema validation, cancellation handling, point-in-time features ✓ |
-| P2 | Leakage Auditor and autopsy of the original pipeline ← *next* |
-| P3 | RetentionBench: four model families on four rolling cutoffs, money-based metrics |
+| P2 | Leakage Auditor and autopsy of the original pipeline ✓ |
+| P3 | RetentionBench: four model families on four rolling cutoffs, money-based metrics ← *next* |
 | P4 | Stable customer segmentation |
 | P5 | Budget-aware decision engine with explanations |
 | P6 | Dashboard redesign and deployment |

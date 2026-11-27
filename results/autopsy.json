@@ -1,0 +1,257 @@
+{
+  "audit": {
+    "honest": {
+      "failed": [],
+      "passed": true,
+      "pipeline": "honest (point-in-time, forward label)",
+      "results": [
+        {
+          "check": "label_derivation",
+          "evidence": {
+            "stump_balanced_accuracy": {
+              "avg_order_value": 0.5776,
+              "frequency": 0.6847,
+              "gap_trend": 0.5707,
+              "gross_revenue": 0.6806,
+              "last_gap_days": 0.5785,
+              "mean_gap_days": 0.6068,
+              "net_revenue": 0.6797,
+              "recency_days": 0.7056,
+              "return_rate": 0.6268,
+              "std_gap_days": 0.594,
+              "tenure_days": 0.5602
+            },
+            "threshold": 0.99
+          },
+          "leakage_type": "L2: model uses an illegitimate feature",
+          "status": "PASS",
+          "summary": "No single feature threshold reproduces the label."
+        },
+        {
+          "check": "single_feature_oracle",
+          "evidence": {
+            "auc": {
+              "avg_order_value": 0.5994,
+              "frequency": 0.747,
+              "gap_trend": 0.5138,
+              "gross_revenue": 0.7405,
+              "last_gap_days": 0.6002,
+              "mean_gap_days": 0.6244,
+              "net_revenue": 0.7414,
+              "recency_days": 0.7623,
+              "return_rate": 0.6055,
+              "std_gap_days": 0.6022,
+              "tenure_days": 0.5476
+            },
+            "fail": 0.98,
+            "warn": 0.9
+          },
+          "leakage_type": "L2: model uses an illegitimate feature",
+          "status": "PASS",
+          "summary": "Strongest single feature is 'recency_days' (ROC-AUC 0.762); none is an oracle."
+        },
+        {
+          "check": "point_in_time",
+          "evidence": {
+            "customers": 5256,
+            "cutoff": "2011-09-10T00:00:00"
+          },
+          "leakage_type": "L3.1: temporal leakage",
+          "status": "PASS",
+          "summary": "Every feature is identical when recomputed from pre-cutoff rows only."
+        },
+        {
+          "check": "window_overlap",
+          "evidence": {
+            "feature_window_end": "2011-09-10T00:00:00",
+            "label_window": [
+              "2011-09-10T00:00:00",
+              "2011-12-09T00:00:00"
+            ]
+          },
+          "leakage_type": "L3.1: temporal leakage",
+          "status": "PASS",
+          "summary": "The label window starts where the features stop."
+        },
+        {
+          "check": "shuffle_test",
+          "evidence": {
+            "auc_on_shuffled_labels": 0.4939,
+            "customers": 5256,
+            "folds": [
+              0.4857,
+              0.5135,
+              0.4912,
+              0.4878,
+              0.491
+            ],
+            "rows": 5256
+          },
+          "leakage_type": "L1.4/L3.2: duplicates or non-independence across the split",
+          "status": "PASS",
+          "summary": "With shuffled labels AUC falls to 0.494, i.e. chance."
+        },
+        {
+          "check": "too_good_to_be_true",
+          "evidence": {
+            "ceiling": 0.98,
+            "metric": "held-out ROC-AUC",
+            "value": 0.7743
+          },
+          "leakage_type": "symptom: implausible performance",
+          "status": "PASS",
+          "summary": "held-out ROC-AUC = 0.774 is plausible."
+        }
+      ]
+    },
+    "legacy": {
+      "failed": [
+        "label_derivation",
+        "single_feature_oracle",
+        "window_overlap",
+        "too_good_to_be_true"
+      ],
+      "passed": false,
+      "pipeline": "legacy (original pipeline)",
+      "results": [
+        {
+          "check": "label_derivation",
+          "evidence": {
+            "culprits": [
+              "Recency"
+            ],
+            "stump_balanced_accuracy": {
+              "AvgDaysBetweenPurchases": 0.8583,
+              "AvgOrderValue": 0.5739,
+              "Frequency": 0.7002,
+              "IsOneTimeBuyer": 0.6805,
+              "Monetary": 0.6892,
+              "Recency": 1.0
+            },
+            "threshold": 0.99
+          },
+          "leakage_type": "L2: model uses an illegitimate feature",
+          "status": "FAIL",
+          "summary": "A single threshold on 'Recency' reproduces the label with balanced accuracy 1.000; the label is (almost) a function of this feature."
+        },
+        {
+          "check": "single_feature_oracle",
+          "evidence": {
+            "auc": {
+              "AvgDaysBetweenPurchases": 0.9308,
+              "AvgOrderValue": 0.5887,
+              "Frequency": 0.7546,
+              "IsOneTimeBuyer": 0.6805,
+              "Monetary": 0.741,
+              "Recency": 1.0
+            },
+            "fail": 0.98,
+            "warn": 0.9
+          },
+          "leakage_type": "L2: model uses an illegitimate feature",
+          "status": "FAIL",
+          "summary": "'Recency' alone reaches ROC-AUC 1.000."
+        },
+        {
+          "check": "point_in_time",
+          "evidence": {},
+          "leakage_type": "L3.1: temporal leakage",
+          "status": "SKIP",
+          "summary": "Features use every row up to the snapshot, so there is no later data for them to leak; the time problem is in the label (see window_overlap)."
+        },
+        {
+          "check": "window_overlap",
+          "evidence": {
+            "feature_window_end": "2011-12-10T12:50:00",
+            "label_window": null
+          },
+          "leakage_type": "L3.1: temporal leakage",
+          "status": "FAIL",
+          "summary": "The label is computed from the same window as the features; nothing is forecast."
+        },
+        {
+          "check": "shuffle_test",
+          "evidence": {
+            "auc_on_shuffled_labels": 0.4978,
+            "customers": 4338,
+            "folds": [
+              0.4857,
+              0.4899,
+              0.5065,
+              0.5155,
+              0.4916
+            ],
+            "rows": 4338
+          },
+          "leakage_type": "L1.4/L3.2: duplicates or non-independence across the split",
+          "status": "PASS",
+          "summary": "With shuffled labels AUC falls to 0.498, i.e. chance."
+        },
+        {
+          "check": "too_good_to_be_true",
+          "evidence": {
+            "ceiling": 0.98,
+            "metric": "held-out accuracy",
+            "value": 1.0
+          },
+          "leakage_type": "symptom: implausible performance",
+          "status": "FAIL",
+          "summary": "held-out accuracy = 1.000 on a behavioural forecasting task is implausible; look for leakage."
+        }
+      ]
+    }
+  },
+  "honest": {
+    "accuracy": 0.7291,
+    "churn_rate": 0.5649,
+    "churned": 2969,
+    "customers": 5256,
+    "cutoff": "2011-09-10T00:00:00",
+    "feature_importances": {
+      "avg_order_value": 0.0917,
+      "frequency": 0.0492,
+      "gap_trend": 0.0493,
+      "gross_revenue": 0.1142,
+      "last_gap_days": 0.0686,
+      "mean_gap_days": 0.0785,
+      "net_revenue": 0.1232,
+      "recency_days": 0.1736,
+      "return_rate": 0.0416,
+      "std_gap_days": 0.1042,
+      "tenure_days": 0.1059
+    },
+    "label_window_end": "2011-12-09T00:00:00",
+    "majority_class_accuracy": 0.5646,
+    "recency_only_roc_auc": 0.7732,
+    "roc_auc": 0.7743
+  },
+  "legacy": {
+    "accuracy": 1.0,
+    "churn_rate": 0.334,
+    "churned": 1449,
+    "customers": 4338,
+    "feature_importances": {
+      "AvgDaysBetweenPurchases": 0.2059,
+      "AvgOrderValue": 0.0043,
+      "Frequency": 0.0326,
+      "IsOneTimeBuyer": 0.0184,
+      "Monetary": 0.02,
+      "Recency": 0.7188
+    },
+    "roc_auc": 1.0,
+    "snapshot": "2011-12-10T12:50:00"
+  },
+  "provenance": {
+    "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "git_commit": "e67a813227be2b9ee7f21907ac6369cc47146a18",
+    "git_dirty": true,
+    "libraries": {
+      "duckdb": "2.0.1",
+      "numpy": "2.5.5",
+      "polars": "2.2.0",
+      "scikit-learn": "1.9.1"
+    },
+    "python": "3.12.16",
+    "seed": 20261127
+  }
+}

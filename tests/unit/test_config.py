@@ -80,3 +80,44 @@ def test_invalid_data_configs(tmp_path: Path, body: str, message: str) -> None:
 
     with pytest.raises(ConfigError, match=message):
         load_data_config(write(tmp_path, body))
+
+
+def test_audit_config_loads() -> None:
+    from datetime import date
+
+    from retention.config import load_audit_config
+
+    cfg = load_audit_config()
+    assert cfg.oracle_warn <= cfg.oracle_fail
+    assert cfg.honest_cutoff == date(2011, 9, 10)
+
+
+AUDIT_OK = (
+    "derivation_fail=0.99\noracle_warn=0.9\noracle_fail=0.98\nshuffle_margin=0.05\n"
+    "shuffle_folds=5\ntoo_good=0.98\n"
+)
+AUTOPSY_OK = "[autopsy]\nhonest_cutoff=2011-09-10\nlegacy_start=2010-12-01\n"
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ("[audit]\n" + AUDIT_OK.replace("0.99", "1.5") + AUTOPSY_OK, "derivation_fail must be in"),
+        (
+            "[audit]\n" + AUDIT_OK.replace("oracle_warn=0.9", "oracle_warn=0.99") + AUTOPSY_OK,
+            "must not exceed",
+        ),
+        ("[audit]\n" + AUDIT_OK.replace("0.05", "0.7") + AUTOPSY_OK, "shuffle_margin"),
+        ("[audit]\n" + AUDIT_OK.replace("folds=5", "folds=1") + AUTOPSY_OK, "shuffle_folds"),
+        (
+            "[audit]\n" + AUDIT_OK.replace("too_good=0.98", "too_good='x'") + AUTOPSY_OK,
+            "must be a number",
+        ),
+        ("[audit]\n" + AUDIT_OK + AUTOPSY_OK.replace("2011-09-10", "'2011-09-10'"), "TOML date"),
+    ],
+)
+def test_invalid_audit_configs(tmp_path: Path, body: str, message: str) -> None:
+    from retention.config import load_audit_config
+
+    with pytest.raises(ConfigError, match=message):
+        load_audit_config(write(tmp_path, body))

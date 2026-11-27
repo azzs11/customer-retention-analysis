@@ -104,3 +104,40 @@ def features(
     out.parent.mkdir(parents=True, exist_ok=True)
     table.write_parquet(out)
     typer.echo(f"wrote {out} ({table.height:,} customers, {table.width - 1} features)")
+
+
+@app.command()
+def audit() -> None:
+    """Run Case 001: audit the original and honest pipelines, write results/autopsy.json."""
+    import polars as pl
+
+    from retention.audit.autopsy import run_autopsy
+    from retention.config import load_audit_config
+
+    for needed, cmd in ((paths.RAW_PARQUET, "fetch"), (paths.CLEAN_PARQUET, "clean")):
+        if not needed.exists():
+            typer.echo(f"error: {needed} not found; run `retention {cmd}` first", err=True)
+            raise typer.Exit(code=1)
+    data_cfg = load_data_config()
+    result = run_autopsy(
+        pl.read_parquet(paths.RAW_PARQUET),
+        pl.read_parquet(paths.CLEAN_PARQUET),
+        load_config(),
+        load_audit_config(),
+        data_cfg.sha256,
+    )
+    typer.echo(result.legacy.to_text())
+    typer.echo("")
+    typer.echo(result.honest.to_text())
+    payload = {
+        **result.scores,
+        "audit": {"legacy": result.legacy.to_dict(), "honest": result.honest.to_dict()},
+    }
+    paths.AUTOPSY_JSON.parent.mkdir(parents=True, exist_ok=True)
+    paths.AUTOPSY_JSON.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    typer.echo(f"\nwrote {paths.AUTOPSY_JSON}")
+    if not result.honest.passed:
+        typer.echo("error: the honest pipeline failed the audit", err=True)
+        raise typer.Exit(code=2)

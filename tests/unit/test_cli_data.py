@@ -58,3 +58,37 @@ def test_fetch_reports_checksum_errors(tmp_path: Path) -> None:
     r = runner.invoke(app, ["fetch", "--from-file", str(bogus)])
     assert r.exit_code == 1
     assert "checksum mismatch" in r.stderr
+
+
+@pytest.mark.usefixtures("data_dir")
+def test_audit_needs_data() -> None:
+    r = runner.invoke(app, ["audit"])
+    assert r.exit_code == 1
+    assert "retention fetch" in r.stderr
+
+
+def test_audit_writes_results(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from dataclasses import replace
+    from datetime import date
+
+    import retention.config as config
+    from retention.data.clean import clean
+    from tests.factories import synthetic_shop
+
+    shop = synthetic_shop(n_customers=200)
+    paths.RAW_PARQUET.parent.mkdir(parents=True)
+    paths.CLEAN_PARQUET.parent.mkdir(parents=True)
+    shop.write_parquet(paths.RAW_PARQUET)
+    clean(shop, config.load_data_config())[0].write_parquet(paths.CLEAN_PARQUET)
+    out = data_dir / "results" / "autopsy.json"
+    monkeypatch.setattr(paths, "AUTOPSY_JSON", out)
+    real = config.load_audit_config()
+    monkeypatch.setattr(
+        config,
+        "load_audit_config",
+        lambda: replace(real, honest_cutoff=date(2011, 1, 1), legacy_start=date(2010, 1, 1)),
+    )
+    r = runner.invoke(app, ["audit"])
+    assert r.exit_code == 0, r.output
+    assert "legacy (original pipeline): FAIL" in r.stdout
+    assert '"provenance"' in out.read_text()

@@ -88,6 +88,25 @@ Three things I did not expect:
 And one target missed: mean calibration error is 0.061–0.083 against a goal of 0.05, worst over
 the Christmas season, when customers behave unlike any period the models trained on.
 
+## Whom to call
+
+Knowing who will leave is not the same as knowing whom to call. A contact is worth
+*save rate × risk × value at risk − cost*, so the list is built in that order and stops when a
+call stops paying for itself. Tested where the outcome is known (2011-09-10, model trained only
+on earlier data), with an **assumed** 15% save rate and £5 per call:
+
+| Call 526 customers (10%) chosen by | Would have earned |
+|---|---|
+| Highest probability of leaving | −£2,630 |
+| Highest probability, among customers who spent recently | £10,643 |
+| **Expected net value** | **£22,493** |
+
+The most likely leavers have mostly gone already and have nothing left to lose; calling them only
+costs. The value-aware list wins in every cell of a grid from 5% to 30% save rate and 5% to 20% of
+customers contacted. Each customer on the live list comes with reasons in plain words
+("usually 355 days between orders", "£6,208 at stake"), from exact TreeSHAP values.
+[How it works](docs/decision.md) · [model card](docs/model-card.md)
+
 ## Who the customers are
 
 Segments from log-scaled recency, frequency and spend, with *k* chosen by silhouette among
@@ -133,9 +152,10 @@ uv run retention clean      # 1,044,848 rows -> 792,577 clean lines, every drop 
 uv run retention audit      # Case 001: rebuild the 100% model, audit it, redo it honestly
 uv run retention bench      # the benchmark, about 10 seconds
 uv run retention segments   # stable, self-named segments
+uv run retention decide     # whom to call, with reasons; saves the model as plain files
 ```
 
-`make check` runs ruff, pyright (strict) and the test suite (109 tests, 99% coverage).
+`make check` runs ruff, pyright (strict) and the test suite (99% line coverage).
 
 ## Inside
 
@@ -145,7 +165,9 @@ src/retention/
   features/   one SQL file per feature group, all cut off at the same place
   audit/      the Leakage Auditor and Case 001
   eval/       labels, rolling-cutoff protocol, money metrics, the benchmark
-  models/     recency rule, BG/NBD, LightGBM, Weibull AFT
+  models/     recency rule, BG/NBD, LightGBM, Weibull AFT, plain-file persistence
+  decide/     expected-value contact policy and plain-language reasons
+  segments.py stable, self-named segmentation
   legacy/     the original pipeline, rebuilt and frozen as evidence
 legacy/       the original notebooks, app and figures, untouched
 docs/         autopsy, benchmark, decision records

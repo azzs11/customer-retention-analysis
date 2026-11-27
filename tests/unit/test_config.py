@@ -169,3 +169,21 @@ def test_segment_config_loads_and_validates(tmp_path: Path) -> None:
         load_segment_config(write(tmp_path, bad))
     with pytest.raises(ConfigError, match="TOML date"):
         load_segment_config(write(tmp_path, bad.replace("2011-09-10", "'x'")))
+
+
+def test_decision_config_loads_and_validates(tmp_path: Path) -> None:
+    from retention.config import load_decision_config
+
+    cfg = load_decision_config()
+    assert 0.15 in cfg.save_rates
+    ok = (
+        "[decision]\neval_cutoff=2011-09-10\nlive_cutoff=2011-12-10\nsave_rates=[0.1]\n"
+        "cost_per_contact=5.0\nbudgets=[0.1]\nreasons_per_customer=3\n"
+    )
+    for old, new, message in [
+        ("save_rates=[0.1]", "save_rates=[]", "non-empty list of fractions"),
+        ("cost_per_contact=5.0", "cost_per_contact=-1.0", "non-negative"),
+        ("live_cutoff=2011-12-10", "live_cutoff='x'", "TOML date"),
+    ]:
+        with pytest.raises(ConfigError, match=message):
+            load_decision_config(write(tmp_path, ok.replace(old, new)))

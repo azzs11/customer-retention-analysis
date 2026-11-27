@@ -1,0 +1,434 @@
+{
+  "assumptions": {
+    "cost_per_contact": 5.0,
+    "note": "save rate and cost are assumptions; the data has no campaign records",
+    "save_rates": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3
+    ]
+  },
+  "evaluation": {
+    "customers": 5256,
+    "cutoff": "2011-09-10",
+    "grid": [
+      {
+        "budget": 0.05,
+        "max_contacts": 263,
+        "plan_contacts": 263,
+        "plan_net_value": 4197.41,
+        "save_rate": 0.05,
+        "top_k_active_net_value": 576.17,
+        "top_k_contacts": 263,
+        "top_k_net_value": -1315.0
+      },
+      {
+        "budget": 0.05,
+        "max_contacts": 263,
+        "plan_contacts": 263,
+        "plan_net_value": 9709.82,
+        "save_rate": 0.1,
+        "top_k_active_net_value": 2467.34,
+        "top_k_contacts": 263,
+        "top_k_net_value": -1315.0
+      },
+      {
+        "budget": 0.05,
+        "max_contacts": 263,
+        "plan_contacts": 263,
+        "plan_net_value": 15222.23,
+        "save_rate": 0.15,
+        "top_k_active_net_value": 4358.51,
+        "top_k_contacts": 263,
+        "top_k_net_value": -1315.0
+      },
+      {
+        "budget": 0.05,
+        "max_contacts": 263,
+        "plan_contacts": 263,
+        "plan_net_value": 20734.64,
+        "save_rate": 0.2,
+        "top_k_active_net_value": 6249.68,
+        "top_k_contacts": 263,
+        "top_k_net_value": -1315.0
+      },
+      {
+        "budget": 0.05,
+        "max_contacts": 263,
+        "plan_contacts": 263,
+        "plan_net_value": 26247.05,
+        "save_rate": 0.25,
+        "top_k_active_net_value": 8140.85,
+        "top_k_contacts": 263,
+        "top_k_net_value": -1315.0
+      },
+      {
+        "budget": 0.05,
+        "max_contacts": 263,
+        "plan_contacts": 263,
+        "plan_net_value": 31759.46,
+        "save_rate": 0.3,
+        "top_k_active_net_value": 10032.02,
+        "top_k_contacts": 263,
+        "top_k_net_value": -1315.0
+      },
+      {
+        "budget": 0.1,
+        "max_contacts": 526,
+        "plan_contacts": 526,
+        "plan_net_value": 5744.43,
+        "save_rate": 0.05,
+        "top_k_active_net_value": 1794.2,
+        "top_k_contacts": 526,
+        "top_k_net_value": -2630.0
+      },
+      {
+        "budget": 0.1,
+        "max_contacts": 526,
+        "plan_contacts": 526,
+        "plan_net_value": 14118.85,
+        "save_rate": 0.1,
+        "top_k_active_net_value": 6218.4,
+        "top_k_contacts": 526,
+        "top_k_net_value": -2630.0
+      },
+      {
+        "budget": 0.1,
+        "max_contacts": 526,
+        "plan_contacts": 526,
+        "plan_net_value": 22493.28,
+        "save_rate": 0.15,
+        "top_k_active_net_value": 10642.59,
+        "top_k_contacts": 526,
+        "top_k_net_value": -2630.0
+      },
+      {
+        "budget": 0.1,
+        "max_contacts": 526,
+        "plan_contacts": 526,
+        "plan_net_value": 30867.71,
+        "save_rate": 0.2,
+        "top_k_active_net_value": 15066.79,
+        "top_k_contacts": 526,
+        "top_k_net_value": -2630.0
+      },
+      {
+        "budget": 0.1,
+        "max_contacts": 526,
+        "plan_contacts": 526,
+        "plan_net_value": 39242.13,
+        "save_rate": 0.25,
+        "top_k_active_net_value": 19490.99,
+        "top_k_contacts": 526,
+        "top_k_net_value": -2630.0
+      },
+      {
+        "budget": 0.1,
+        "max_contacts": 526,
+        "plan_contacts": 526,
+        "plan_net_value": 47616.56,
+        "save_rate": 0.3,
+        "top_k_active_net_value": 23915.19,
+        "top_k_contacts": 526,
+        "top_k_net_value": -2630.0
+      },
+      {
+        "budget": 0.2,
+        "max_contacts": 1052,
+        "plan_contacts": 1052,
+        "plan_net_value": 6034.51,
+        "save_rate": 0.05,
+        "top_k_active_net_value": 3990.16,
+        "top_k_contacts": 1052,
+        "top_k_net_value": -5244.42
+      },
+      {
+        "budget": 0.2,
+        "max_contacts": 1052,
+        "plan_contacts": 1052,
+        "plan_net_value": 17329.03,
+        "save_rate": 0.1,
+        "top_k_active_net_value": 13240.33,
+        "top_k_contacts": 1052,
+        "top_k_net_value": -5228.84
+      },
+      {
+        "budget": 0.2,
+        "max_contacts": 1052,
+        "plan_contacts": 1052,
+        "plan_net_value": 28623.54,
+        "save_rate": 0.15,
+        "top_k_active_net_value": 22490.49,
+        "top_k_contacts": 1052,
+        "top_k_net_value": -5213.26
+      },
+      {
+        "budget": 0.2,
+        "max_contacts": 1052,
+        "plan_contacts": 1052,
+        "plan_net_value": 39918.06,
+        "save_rate": 0.2,
+        "top_k_active_net_value": 31740.65,
+        "top_k_contacts": 1052,
+        "top_k_net_value": -5197.68
+      },
+      {
+        "budget": 0.2,
+        "max_contacts": 1052,
+        "plan_contacts": 1052,
+        "plan_net_value": 51212.57,
+        "save_rate": 0.25,
+        "top_k_active_net_value": 40990.82,
+        "top_k_contacts": 1052,
+        "top_k_net_value": -5182.1
+      },
+      {
+        "budget": 0.2,
+        "max_contacts": 1052,
+        "plan_contacts": 1052,
+        "plan_net_value": 62507.08,
+        "save_rate": 0.3,
+        "top_k_active_net_value": 50240.98,
+        "top_k_contacts": 1052,
+        "top_k_net_value": -5166.53
+      }
+    ],
+    "model_metrics": {
+      "capture@10": 0.6549,
+      "ece": 0.1127,
+      "roc_auc": 0.7992
+    },
+    "plan_beats_top_k": {
+      "cells": 18,
+      "losses": [],
+      "wins_or_ties": 18
+    }
+  },
+  "live": {
+    "customers": 5852,
+    "cutoff": "2011-12-10",
+    "expected_loss_total": 490576.86,
+    "net_value_curve": {
+      "points": [
+        {
+          "contacts": 1,
+          "expected_net_value": 996.35
+        },
+        {
+          "contacts": 120,
+          "expected_net_value": 21308.21
+        },
+        {
+          "contacts": 239,
+          "expected_net_value": 30614.23
+        },
+        {
+          "contacts": 359,
+          "expected_net_value": 37788.74
+        },
+        {
+          "contacts": 478,
+          "expected_net_value": 43767.7
+        },
+        {
+          "contacts": 598,
+          "expected_net_value": 48984.65
+        },
+        {
+          "contacts": 717,
+          "expected_net_value": 53511.55
+        },
+        {
+          "contacts": 836,
+          "expected_net_value": 57589.76
+        },
+        {
+          "contacts": 956,
+          "expected_net_value": 61287.76
+        },
+        {
+          "contacts": 1075,
+          "expected_net_value": 64561.74
+        },
+        {
+          "contacts": 1195,
+          "expected_net_value": 67557.24
+        },
+        {
+          "contacts": 1314,
+          "expected_net_value": 70272.2
+        },
+        {
+          "contacts": 1433,
+          "expected_net_value": 72717.15
+        },
+        {
+          "contacts": 1553,
+          "expected_net_value": 74918.62
+        },
+        {
+          "contacts": 1672,
+          "expected_net_value": 76875.13
+        },
+        {
+          "contacts": 1792,
+          "expected_net_value": 78604.51
+        },
+        {
+          "contacts": 1911,
+          "expected_net_value": 80123.82
+        },
+        {
+          "contacts": 2030,
+          "expected_net_value": 81454.88
+        },
+        {
+          "contacts": 2150,
+          "expected_net_value": 82587.25
+        },
+        {
+          "contacts": 2269,
+          "expected_net_value": 83497.34
+        },
+        {
+          "contacts": 2389,
+          "expected_net_value": 84167.47
+        },
+        {
+          "contacts": 2508,
+          "expected_net_value": 84566.81
+        },
+        {
+          "contacts": 2627,
+          "expected_net_value": 84726.37
+        },
+        {
+          "contacts": 2747,
+          "expected_net_value": 84380.37
+        },
+        {
+          "contacts": 2866,
+          "expected_net_value": 83785.37
+        },
+        {
+          "contacts": 2986,
+          "expected_net_value": 83185.37
+        },
+        {
+          "contacts": 3105,
+          "expected_net_value": 82590.37
+        },
+        {
+          "contacts": 3225,
+          "expected_net_value": 81990.37
+        },
+        {
+          "contacts": 3344,
+          "expected_net_value": 81395.37
+        },
+        {
+          "contacts": 3463,
+          "expected_net_value": 80800.37
+        },
+        {
+          "contacts": 3583,
+          "expected_net_value": 80200.37
+        },
+        {
+          "contacts": 3702,
+          "expected_net_value": 79605.37
+        },
+        {
+          "contacts": 3822,
+          "expected_net_value": 79005.37
+        },
+        {
+          "contacts": 3941,
+          "expected_net_value": 78410.37
+        },
+        {
+          "contacts": 4060,
+          "expected_net_value": 77815.37
+        },
+        {
+          "contacts": 4180,
+          "expected_net_value": 77215.37
+        },
+        {
+          "contacts": 4299,
+          "expected_net_value": 76620.37
+        },
+        {
+          "contacts": 4419,
+          "expected_net_value": 76020.37
+        },
+        {
+          "contacts": 4538,
+          "expected_net_value": 75425.37
+        },
+        {
+          "contacts": 4657,
+          "expected_net_value": 74830.37
+        },
+        {
+          "contacts": 4777,
+          "expected_net_value": 74230.37
+        },
+        {
+          "contacts": 4896,
+          "expected_net_value": 73635.37
+        },
+        {
+          "contacts": 5016,
+          "expected_net_value": 73035.37
+        },
+        {
+          "contacts": 5135,
+          "expected_net_value": 72440.37
+        },
+        {
+          "contacts": 5254,
+          "expected_net_value": 71845.37
+        },
+        {
+          "contacts": 5374,
+          "expected_net_value": 71245.37
+        },
+        {
+          "contacts": 5493,
+          "expected_net_value": 70650.37
+        },
+        {
+          "contacts": 5613,
+          "expected_net_value": 70050.37
+        },
+        {
+          "contacts": 5732,
+          "expected_net_value": 69455.37
+        },
+        {
+          "contacts": 5852,
+          "expected_net_value": 68855.37
+        }
+      ],
+      "save_rate": 0.2
+    },
+    "value_at_risk_total": 3128512.5
+  },
+  "provenance": {
+    "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "git_commit": "b50036eddbe8ef29b19f50bb06bcb6157fbcd1a1",
+    "git_dirty": true,
+    "libraries": {
+      "duckdb": "2.0.1",
+      "numpy": "2.5.5",
+      "polars": "2.2.0",
+      "scikit-learn": "1.9.1"
+    },
+    "python": "3.12.16",
+    "seed": 20261127
+  }
+}

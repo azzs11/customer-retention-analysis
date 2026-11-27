@@ -140,3 +140,31 @@ def test_segments_command(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> No
     assert r.exit_code == 0, r.output
     assert "chosen k=" in r.stdout
     assert '"original_method"' in out.read_text()
+
+
+def test_decide_command(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import retention.config as config
+    from retention.data.clean import clean
+    from tests.bench.conftest import BENCH
+    from tests.decide.test_engine import CFG
+    from tests.factories import synthetic_shop
+
+    r = runner.invoke(app, ["decide"])
+    assert r.exit_code == 1
+    paths.CLEAN_PARQUET.parent.mkdir(parents=True)
+    clean(synthetic_shop(n_customers=300, seed=5), config.load_data_config())[0].write_parquet(
+        paths.CLEAN_PARQUET
+    )
+    for name, rel in {
+        "DECISION_JSON": "results/decision.json",
+        "ARTIFACTS_DIR": "artifacts",
+        "MODEL_DIR": "artifacts/model",
+        "LIVE_SCORES": "artifacts/scores.parquet",
+    }.items():
+        monkeypatch.setattr(paths, name, data_dir / rel)
+    monkeypatch.setattr(config, "load_bench_config", lambda: BENCH)
+    monkeypatch.setattr(config, "load_decision_config", lambda: CFG)
+    r = runner.invoke(app, ["decide"])
+    assert r.exit_code == 0, r.output
+    assert "both naive policies" in r.stdout
+    assert (data_dir / "artifacts/model/lightgbm.txt").exists()

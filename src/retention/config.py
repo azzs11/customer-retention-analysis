@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 from retention.paths import CONFIG_DIR
 
 if TYPE_CHECKING:
+    from retention.decide.engine import DecisionConfig
     from retention.segments import SegmentConfig
 
 DEFAULT_CONFIG_PATH = CONFIG_DIR / "default.toml"
@@ -279,4 +280,39 @@ def load_segment_config(path: Path = DEFAULT_CONFIG_PATH) -> SegmentConfig:
         ari_target=_require_float(seg, "ari_target", "segments"),
         silhouette_sample=_require_int(seg, "silhouette_sample", "segments"),
         min_segment_share=_require_float(seg, "min_segment_share", "segments"),
+    )
+
+
+def _float_list(table: dict[str, Any], key: str, section: str) -> tuple[float, ...]:
+    value: Any = table.get(key)
+    items: list[Any] = value if isinstance(value, list) else [None]  # pyright: ignore[reportUnknownVariableType]
+    if not items or not all(isinstance(v, float) and 0.0 < v <= 1.0 for v in items):
+        msg = f"'{section}.{key}' must be a non-empty list of fractions in (0, 1]"
+        raise ConfigError(msg)
+    return tuple(float(v) for v in items)
+
+
+def load_decision_config(path: Path = DEFAULT_CONFIG_PATH) -> DecisionConfig:
+    """Read the ``[decision]`` table."""
+    from retention.decide.engine import DecisionConfig
+
+    d = _table(_read_toml(path), "decision", path)
+    dates: dict[str, date] = {}
+    for key in ("eval_cutoff", "live_cutoff"):
+        value = d.get(key)
+        if not isinstance(value, date) or isinstance(value, datetime):
+            msg = f"'decision.{key}' must be a TOML date"
+            raise ConfigError(msg)
+        dates[key] = value
+    cost = _require_float(d, "cost_per_contact", "decision")
+    if cost < 0:
+        msg = "'decision.cost_per_contact' must be non-negative"
+        raise ConfigError(msg)
+    return DecisionConfig(
+        eval_cutoff=dates["eval_cutoff"],
+        live_cutoff=dates["live_cutoff"],
+        save_rates=_float_list(d, "save_rates", "decision"),
+        cost_per_contact=cost,
+        budgets=_float_list(d, "budgets", "decision"),
+        reasons_per_customer=_require_int(d, "reasons_per_customer", "decision"),
     )

@@ -5,7 +5,16 @@ from __future__ import annotations
 import numpy as np
 import polars as pl
 
-from retention.ml import Booster, FloatArray, Isotonic, fit_isotonic, fit_lightgbm
+from retention.ml import (
+    Booster,
+    FloatArray,
+    Isotonic,
+    booster_contributions,
+    booster_to_text,
+    fit_isotonic,
+    fit_lightgbm,
+    isotonic_table,
+)
 from retention.models.base import feature_matrix
 
 
@@ -40,3 +49,23 @@ class GBM:
             raise RuntimeError(msg)
         _, x = feature_matrix(test, self._cols)
         return self._calibrate(self._booster.proba(x))
+
+    @property
+    def features(self) -> list[str]:
+        """Feature columns, in model order."""
+        return list(self._cols)
+
+    def contributions(self, test: pl.DataFrame) -> FloatArray:
+        """Exact TreeSHAP contributions (log-odds) per feature, plus a base-value column."""
+        if self._booster is None:
+            msg = "fit() must be called before contributions()"
+            raise RuntimeError(msg)
+        _, x = feature_matrix(test, self._cols)
+        return booster_contributions(self._booster, x)
+
+    def export(self) -> tuple[str, tuple[list[float], list[float]]]:
+        """Model as LightGBM text plus calibration breakpoints: no pickles, nothing executable."""
+        if self._booster is None or self._calibrate is None:
+            msg = "fit() must be called before export()"
+            raise RuntimeError(msg)
+        return booster_to_text(self._booster), isotonic_table(self._calibrate)

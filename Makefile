@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: help install lint format typecheck test check hooks clean data audit bench
+.PHONY: help install lint format typecheck test check hooks clean data audit bench segments decide
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -34,6 +34,12 @@ audit: ## Case 001: audit legacy and honest pipelines
 
 bench: ## RetentionBench across all cutoffs
 	$(UV) run retention bench
+
+segments: ## Stable, self-named customer segments
+	$(UV) run retention segments
+
+decide: ## Contact policy, saved model and live scored list
+	$(UV) run retention decide
 
 hooks: ## Install pre-commit hooks
 	$(UV) run pre-commit install

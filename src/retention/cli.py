@@ -216,3 +216,52 @@ def segments() -> None:
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     typer.echo(f"wrote {paths.SEGMENTS_JSON}")
+
+
+@app.command()
+def decide() -> None:
+    """Evaluate the contact policy, save the model, and score + explain the live customer base."""
+    import polars as pl
+
+    from retention.config import load_bench_config, load_decision_config
+    from retention.decide.engine import run_decision
+
+    if not paths.CLEAN_PARQUET.exists():
+        typer.echo(f"error: {paths.CLEAN_PARQUET} not found; run `retention clean` first", err=True)
+        raise typer.Exit(code=1)
+    study, bench_cfg, cfg = load_config(), load_bench_config(), load_decision_config()
+    results, live = run_decision(
+        pl.read_parquet(paths.CLEAN_PARQUET),
+        cfg,
+        bench_cfg.train_start,
+        bench_cfg.train_step_days,
+        study.horizon_days,
+        study.seed,
+        load_data_config().sha256,
+        paths.MODEL_DIR,
+    )
+    ev = results["evaluation"]
+    typer.echo(f"evaluation at {ev['cutoff']}: {ev['model_metrics']}")
+    typer.echo(
+        f"{'budget':>6} {'save':>5} {'plan n':>7} {'plan £':>10} {'top-k £':>10}"
+        f" {'top-k active £':>15}"
+    )
+    for r in ev["grid"]:
+        typer.echo(
+            f"{r['budget']:>6.0%} {r['save_rate']:>5.0%} {r['plan_contacts']:>7} "
+            f"{r['plan_net_value']:>10,.0f} {r['top_k_net_value']:>10,.0f} "
+            f"{r['top_k_active_net_value']:>15,.0f}"
+        )
+    wins = ev["plan_beats_top_k"]
+    typer.echo(
+        f"plan >= both naive policies in {wins['wins_or_ties']}/{wins['cells']} cells;"
+        f" losses: {wins['losses']}"
+    )
+    paths.ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    live.write_parquet(paths.LIVE_SCORES)
+    paths.DECISION_JSON.parent.mkdir(parents=True, exist_ok=True)
+    paths.DECISION_JSON.write_text(
+        json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    typer.echo(f"live: {live.height:,} customers scored -> {paths.LIVE_SCORES}")
+    typer.echo(f"wrote {paths.DECISION_JSON} and model files in {paths.MODEL_DIR}")

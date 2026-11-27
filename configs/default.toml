@@ -40,3 +40,14 @@ silhouette_sample = 3000
 # A segment smaller than this share of customers is an outlier cluster, not a segment.
 # (ARI does not catch these: it is dominated by the large clusters.)
 min_segment_share = 0.02
+
+[decision]
+# Evaluate the contact policy where outcomes are known, then score the live base at the data's end.
+eval_cutoff = 2011-09-10
+live_cutoff = 2011-12-10
+# ASSUMPTIONS, not measurements: the data has no campaign records. Results are shown as a grid.
+save_rates = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+cost_per_contact = 5.0
+# Contact caps as shares of the customer base.
+budgets = [0.05, 0.10, 0.20]
+reasons_per_customer = 3

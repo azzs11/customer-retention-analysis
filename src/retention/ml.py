@@ -198,3 +198,47 @@ def adjusted_rand(a: IntArray, b: IntArray) -> float:
     from sklearn.metrics import adjusted_rand_score
 
     return float(adjusted_rand_score(a, b))
+
+
+def isotonic_table(iso: Isotonic) -> tuple[list[float], list[float]]:
+    """Breakpoints of a fitted isotonic map, so it can be stored as plain JSON."""
+    model = iso._model
+    return (
+        [float(v) for v in model.X_thresholds_],  # type: ignore[attr-defined]
+        [float(v) for v in model.y_thresholds_],  # type: ignore[attr-defined]
+    )
+
+
+def booster_contributions(booster: Booster, x: FloatArray) -> FloatArray:
+    """Exact TreeSHAP contributions in log-odds; last column is the base value."""
+    return np.asarray(
+        booster._model.predict(x, pred_contrib=True),  # type: ignore[attr-defined]
+        dtype=np.float64,
+    )
+
+
+def booster_to_text(booster: Booster) -> str:
+    """LightGBM's native text model: plain data, safe to load, readable in a diff."""
+    return str(booster._model.booster_.model_to_string())  # type: ignore[attr-defined]
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedBooster:
+    """A LightGBM model loaded from its text format."""
+
+    _booster: object
+
+    def proba(self, x: FloatArray) -> FloatArray:
+        """Uncalibrated probability of the positive class."""
+        return np.asarray(self._booster.predict(x), dtype=np.float64)  # type: ignore[attr-defined]
+
+    def contributions(self, x: FloatArray) -> FloatArray:
+        """Exact TreeSHAP contributions in log-odds; last column is the base value."""
+        return np.asarray(self._booster.predict(x, pred_contrib=True), dtype=np.float64)  # type: ignore[attr-defined]
+
+
+def booster_from_text(text: str) -> LoadedBooster:
+    """Load a LightGBM text model without executing anything."""
+    from lightgbm import Booster as LGBMBooster
+
+    return LoadedBooster(LGBMBooster(model_str=text))

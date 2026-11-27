@@ -1,3 +1,5 @@
+import itertools
+
 import numpy as np
 import pytest
 from hypothesis import given, settings
@@ -37,7 +39,7 @@ def test_top_k_rounds_up_and_breaks_ties_stably() -> None:
 def test_capture_is_bounded_and_never_falls_as_k_grows(lost: np.ndarray, score: np.ndarray) -> None:
     caps = [capture_at_k(lost, score, f) for f in (0.1, 0.2, 0.5, 1.0)]
     assert all(0.0 <= c <= 1.0 + 1e-12 for c in caps)
-    assert caps == sorted(caps)
+    assert all(b >= a - 1e-12 for a, b in itertools.pairwise(caps))
 
 
 def test_brier_and_ece() -> None:

@@ -125,6 +125,13 @@ Stability across 20 bootstrap refits: ARI 0.955. The original clustering, on raw
 produced segments of **4** and **36** customers, an outlier artefact that a stability score
 alone does not catch.
 
+## The case file
+
+A small Streamlit app that reads only the published results. **Briefing**: set your own save rate
+and cost per call, get the list, the expected value and the reasons, export it as CSV.
+**Case 001**: the autopsy as exhibits with evidence and a verdict. Plus the benchmark, a
+per-customer view and the segments. Light and dark, readable on a phone.
+
 ## How it keeps itself honest
 
 - **Nothing knows what "today" is.** Every feature is a SQL function of transactions and an
@@ -153,6 +160,7 @@ uv run retention audit      # Case 001: rebuild the 100% model, audit it, redo i
 uv run retention bench      # the benchmark, about 10 seconds
 uv run retention segments   # stable, self-named segments
 uv run retention decide     # whom to call, with reasons; saves the model as plain files
+make app                    # the case file: Briefing, Case 001, benchmark, customers, segments
 ```
 
 `make check` runs ruff, pyright (strict) and the test suite (99% line coverage).
@@ -169,6 +177,7 @@ src/retention/
   decide/     expected-value contact policy and plain-language reasons
   segments.py stable, self-named segmentation
   legacy/     the original pipeline, rebuilt and frozen as evidence
+app/          the case-file dashboard (reads results/ only)
 legacy/       the original notebooks, app and figures, untouched
 docs/         autopsy, benchmark, decision records
 results/      every reported number, with provenance

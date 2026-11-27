@@ -22,6 +22,10 @@ dependencies = [
 retention = "retention.cli:app"
 
 [dependency-groups]
+app = [
+    "altair>=6.3.0",
+    "streamlit>=1.67.0",
+]
 dev = [
     "hypothesis>=6.100",
     "nbstripout>=0.8",
@@ -44,7 +48,7 @@ packages = ["src/retention"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "app"]
 extend-exclude = ["legacy"]
 
 [tool.ruff.lint]
@@ -56,13 +60,15 @@ ignore = ["D203", "D213", "D105", "D107"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "D"]
+# UI copy: long prose strings and typographic dashes are intentional.
+"app/**" = ["E501", "RUF001", "RUF002"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 banned-api."pickle".msg = "Use skops for model persistence; pickles execute code on load."
 
 # ---------------------------------------------------------------- pyright
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "app"]
 exclude = ["legacy", ".venv"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"

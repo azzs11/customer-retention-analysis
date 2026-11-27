@@ -5,6 +5,8 @@
 *.parquet
 !tests/fixtures/**/*.csv
 !tests/fixtures/**/*.parquet
+# The app's published customer list is a result, not raw data.
+!results/*.parquet
 
 # Models: pickles are banned; artifacts are rebuilt by command
 *.pkl

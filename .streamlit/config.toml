@@ -1,0 +1,78 @@
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = true
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+# Notion-like: warm greys, quiet borders, document-first type.
+[theme]
+baseRadius = "6px"
+buttonRadius = "6px"
+showWidgetBorder = true
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+baseFontSize = 15
+
+[theme.light]
+primaryColor = "#2383E2"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F7F6F3"
+textColor = "#37352F"
+borderColor = "#E9E9E7"
+linkColor = "#2383E2"
+codeBackgroundColor = "#F7F6F3"
+dataframeHeaderBackgroundColor = "#F7F6F3"
+grayColor = "#787774"
+grayBackgroundColor = "#F1F1EF"
+grayTextColor = "#787774"
+greenColor = "#448361"
+greenBackgroundColor = "#EDF3EC"
+greenTextColor = "#448361"
+redColor = "#D44C47"
+redBackgroundColor = "#FDEBEC"
+redTextColor = "#C4554D"
+orangeColor = "#D9730D"
+orangeBackgroundColor = "#FBECDD"
+orangeTextColor = "#C26A1A"
+blueColor = "#337EA9"
+blueBackgroundColor = "#E7F3F8"
+blueTextColor = "#337EA9"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
+[theme.light.sidebar]
+backgroundColor = "#F7F7F5"
+
+[theme.dark]
+primaryColor = "#529CCA"
+backgroundColor = "#191919"
+secondaryBackgroundColor = "#202020"
+textColor = "#D4D4D4"
+borderColor = "#2F2F2F"
+linkColor = "#529CCA"
+codeBackgroundColor = "#252525"
+dataframeHeaderBackgroundColor = "#202020"
+grayColor = "#9B9B9B"
+grayBackgroundColor = "#2F2F2F"
+grayTextColor = "#9B9B9B"
+greenColor = "#4DAB9A"
+greenBackgroundColor = "#243D30"
+greenTextColor = "#6BC4A6"
+redColor = "#E16259"
+redBackgroundColor = "#4A2523"
+redTextColor = "#F08A82"
+orangeColor = "#E7924A"
+orangeBackgroundColor = "#4B3221"
+orangeTextColor = "#F0A563"
+blueColor = "#529CCA"
+blueBackgroundColor = "#1F3443"
+blueTextColor = "#71B1DC"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+
+[theme.dark.sidebar]
+backgroundColor = "#202020"

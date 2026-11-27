@@ -26,3 +26,17 @@ honest_cutoff = 2011-09-10
 # The original analysis used the one-year UCI "Online Retail" file, which is the 2010-2011 sheet
 # of Online Retail II. Rows from this date reproduce its 4,338 customers and 1,449 "churned".
 legacy_start = 2010-12-01
+
+[segments]
+# Segment the base as of this cutoff; the 90 days after it give each segment's real churn rate.
+cutoff = 2011-09-10
+# Two segments cannot separate new from lapsing customers, so the floor is 3 (actionability).
+k_min = 3
+k_max = 8
+bootstrap = 20
+# Minimum mean adjusted Rand index across bootstrap refits for a k to count as stable.
+ari_target = 0.7
+silhouette_sample = 3000
+# A segment smaller than this share of customers is an outlier cluster, not a segment.
+# (ARI does not catch these: it is dominated by the large clusters.)
+min_segment_share = 0.02

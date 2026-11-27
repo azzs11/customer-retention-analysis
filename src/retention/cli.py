@@ -1,7 +1,4 @@
-"""Command-line entry point: ``uv run retention --help``.
-
-Commands for later phases (audit, bench, app) are added as each phase lands.
-"""
+"""Command-line entry point: ``uv run retention --help``."""
 
 from __future__ import annotations
 
@@ -180,3 +177,42 @@ def bench() -> None:
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     typer.echo(f"wrote {paths.BENCH_JSON}")
+
+
+@app.command()
+def segments() -> None:
+    """Segment customers (log-RFM, stable k) and write results/segments.json."""
+    import polars as pl
+
+    from retention.config import load_segment_config
+    from retention.segments import segment
+
+    if not paths.CLEAN_PARQUET.exists():
+        typer.echo(f"error: {paths.CLEAN_PARQUET} not found; run `retention clean` first", err=True)
+        raise typer.Exit(code=1)
+    study = load_config()
+    result = segment(
+        pl.read_parquet(paths.CLEAN_PARQUET), load_segment_config(), study.horizon_days, study.seed
+    )
+    for row in result["selection"]:
+        typer.echo(
+            f"k={row['k']}  silhouette={row['silhouette']:.3f}  ARI={row['ari_mean']:.3f} "
+            f"(min {row['ari_min']:.3f})  smallest={row['smallest_segment']}"
+        )
+    typer.echo(f"\nchosen k={result['k']} (stable={result['stable']})")
+    for s in result["segments"]:
+        typer.echo(
+            f"  {s['name']:<32} n={s['customers']:>5}  R={s['median_recency_days']:>5.0f}d "
+            f"F={s['median_frequency']:>4.0f}  M=£{s['median_net_revenue']:>8,.0f}  "
+            f"revenue={s['revenue_share']:.1%}  churn next 90d={s['churn_rate_next_90d']:.1%}"
+        )
+    o = result["original_method"]
+    typer.echo(
+        f"\noriginal method: ARI={o['ari_mean']:.3f} (min {o['ari_min']:.3f}),"
+        f" sizes {o['segment_sizes']}"
+    )
+    paths.SEGMENTS_JSON.parent.mkdir(parents=True, exist_ok=True)
+    paths.SEGMENTS_JSON.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    typer.echo(f"wrote {paths.SEGMENTS_JSON}")

@@ -1,0 +1,105 @@
+{
+  "customers": 5256,
+  "cutoff": "2011-09-10",
+  "k": 4,
+  "label_window_end": "2011-12-09",
+  "original_method": {
+    "ari_mean": 0.923,
+    "ari_min": 0.7868,
+    "description": "K-means, k=4, standardised raw (un-logged) RFM, as in the original notebook",
+    "segment_sizes": [
+      4,
+      36,
+      2182,
+      3034
+    ]
+  },
+  "rule": "max silhouette with mean ARI >= 0.7 and every segment >= 2% of customers, k in [3, 8]",
+  "segments": [
+    {
+      "churn_rate_next_90d": 0.1583,
+      "customers": 897,
+      "median_frequency": 13.0,
+      "median_net_revenue": 4891.46,
+      "median_recency_days": 20.0,
+      "name": "Champions",
+      "revenue_share": 0.6866,
+      "segment": 2
+    },
+    {
+      "churn_rate_next_90d": 0.5377,
+      "customers": 1566,
+      "median_frequency": 4.0,
+      "median_net_revenue": 1389.15,
+      "median_recency_days": 172.0,
+      "name": "Needs attention",
+      "revenue_share": 0.2197,
+      "segment": 1
+    },
+    {
+      "churn_rate_next_90d": 0.4486,
+      "customers": 720,
+      "median_frequency": 2.0,
+      "median_net_revenue": 612.64,
+      "median_recency_days": 30.0,
+      "name": "New or occasional",
+      "revenue_share": 0.0424,
+      "segment": 0
+    },
+    {
+      "churn_rate_next_90d": 0.8017,
+      "customers": 2073,
+      "median_frequency": 1.0,
+      "median_net_revenue": 280.55,
+      "median_recency_days": 327.0,
+      "name": "Lost",
+      "revenue_share": 0.0513,
+      "segment": 3
+    }
+  ],
+  "selection": [
+    {
+      "ari_mean": 0.9575,
+      "ari_min": 0.9176,
+      "k": 3,
+      "silhouette": 0.3594,
+      "smallest_segment": 958
+    },
+    {
+      "ari_mean": 0.9554,
+      "ari_min": 0.9167,
+      "k": 4,
+      "silhouette": 0.3776,
+      "smallest_segment": 720
+    },
+    {
+      "ari_mean": 0.9263,
+      "ari_min": 0.8453,
+      "k": 5,
+      "silhouette": 0.3305,
+      "smallest_segment": 555
+    },
+    {
+      "ari_mean": 0.8935,
+      "ari_min": 0.7603,
+      "k": 6,
+      "silhouette": 0.3237,
+      "smallest_segment": 378
+    },
+    {
+      "ari_mean": 0.8179,
+      "ari_min": 0.4944,
+      "k": 7,
+      "silhouette": 0.2777,
+      "smallest_segment": 343
+    },
+    {
+      "ari_mean": 0.7513,
+      "ari_min": 0.42,
+      "k": 8,
+      "silhouette": 0.2775,
+      "smallest_segment": 268
+    }
+  ],
+  "stable": true
+}

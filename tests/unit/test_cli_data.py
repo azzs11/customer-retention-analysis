@@ -113,3 +113,30 @@ def test_bench_command(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert r.exit_code == 0, r.output
     assert "recency rule" in r.stdout
     assert '"verdict"' in out.read_text()
+
+
+def test_segments_command(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from datetime import date
+
+    import retention.config as config
+    from retention.data.clean import clean
+    from retention.segments import SegmentConfig
+    from tests.factories import synthetic_shop
+
+    r = runner.invoke(app, ["segments"])
+    assert r.exit_code == 1
+    paths.CLEAN_PARQUET.parent.mkdir(parents=True)
+    clean(synthetic_shop(n_customers=250, seed=5), config.load_data_config())[0].write_parquet(
+        paths.CLEAN_PARQUET
+    )
+    out = data_dir / "results" / "segments.json"
+    monkeypatch.setattr(paths, "SEGMENTS_JSON", out)
+    monkeypatch.setattr(
+        config,
+        "load_segment_config",
+        lambda: SegmentConfig(date(2011, 1, 1), 3, 4, 3, 0.7, 500, 0.02),
+    )
+    r = runner.invoke(app, ["segments"])
+    assert r.exit_code == 0, r.output
+    assert "chosen k=" in r.stdout
+    assert '"original_method"' in out.read_text()

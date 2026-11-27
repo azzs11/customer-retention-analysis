@@ -10,9 +10,12 @@ import tomllib
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from retention.paths import CONFIG_DIR
+
+if TYPE_CHECKING:
+    from retention.segments import SegmentConfig
 
 DEFAULT_CONFIG_PATH = CONFIG_DIR / "default.toml"
 
@@ -252,4 +255,28 @@ def load_bench_config(path: Path = DEFAULT_BENCH_CONFIG_PATH) -> BenchConfig:
         budgets=tuple(float(b) for b in blist),
         ece_bins=_require_int(bench, "ece_bins", "bench"),
         too_good_auc=_require_float(bench, "too_good_auc", "bench"),
+    )
+
+
+def load_segment_config(path: Path = DEFAULT_CONFIG_PATH) -> SegmentConfig:
+    """Read the ``[segments]`` table."""
+    from retention.segments import SegmentConfig
+
+    seg = _table(_read_toml(path), "segments", path)
+    cutoff = seg.get("cutoff")
+    if not isinstance(cutoff, date) or isinstance(cutoff, datetime):
+        msg = "'segments.cutoff' must be a TOML date"
+        raise ConfigError(msg)
+    k_min, k_max = _require_int(seg, "k_min", "segments"), _require_int(seg, "k_max", "segments")
+    if not 2 <= k_min <= k_max:
+        msg = "segments needs 2 <= k_min <= k_max"
+        raise ConfigError(msg)
+    return SegmentConfig(
+        cutoff=cutoff,
+        k_min=k_min,
+        k_max=k_max,
+        bootstrap=_require_int(seg, "bootstrap", "segments"),
+        ari_target=_require_float(seg, "ari_target", "segments"),
+        silhouette_sample=_require_int(seg, "silhouette_sample", "segments"),
+        min_segment_share=_require_float(seg, "min_segment_share", "segments"),
     )

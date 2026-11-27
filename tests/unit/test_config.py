@@ -154,3 +154,18 @@ def test_invalid_bench_configs(tmp_path: Path, old: str, new: str, message: str)
 
     with pytest.raises(ConfigError, match=message):
         load_bench_config(write(tmp_path, BENCH_OK.replace(old, new)))
+
+
+def test_segment_config_loads_and_validates(tmp_path: Path) -> None:
+    from retention.config import load_segment_config
+
+    cfg = load_segment_config()
+    assert cfg.k_min >= 3
+    bad = (
+        "[segments]\ncutoff=2011-09-10\nk_min=5\nk_max=3\nbootstrap=5\nari_target=0.7\n"
+        "silhouette_sample=10\nmin_segment_share=0.02\n"
+    )
+    with pytest.raises(ConfigError, match="k_min <= k_max"):
+        load_segment_config(write(tmp_path, bad))
+    with pytest.raises(ConfigError, match="TOML date"):
+        load_segment_config(write(tmp_path, bad.replace("2011-09-10", "'x'")))

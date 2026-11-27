@@ -159,3 +159,42 @@ def minimise(objective: Callable[[FloatArray], float], x0: FloatArray) -> FloatA
     )
     fine = minimize(objective, x0=coarse.x, method="L-BFGS-B")
     return np.asarray(fine.x, dtype=np.float64)
+
+
+@dataclass(frozen=True, slots=True)
+class KMeansFit:
+    """A fitted k-means model."""
+
+    _model: object
+
+    def predict(self, x: FloatArray) -> IntArray:
+        """Nearest-centre label for each row."""
+        return np.asarray(self._model.predict(x), dtype=np.int64)  # type: ignore[attr-defined]
+
+    @property
+    def centres(self) -> FloatArray:
+        """Cluster centres in the fitted space."""
+        return np.asarray(self._model.cluster_centers_, dtype=np.float64)  # type: ignore[attr-defined]
+
+
+def fit_kmeans(x: FloatArray, k: int, seed: int) -> KMeansFit:
+    """K-means with 10 restarts."""
+    from sklearn.cluster import KMeans
+
+    model = KMeans(n_clusters=k, n_init=10, random_state=seed)  # pyright: ignore[reportArgumentType]
+    return KMeansFit(model.fit(x))
+
+
+def silhouette(x: FloatArray, labels: IntArray, sample: int, seed: int) -> float:
+    """Mean silhouette on a seeded sample (exact silhouette is quadratic in rows)."""
+    from sklearn.metrics import silhouette_score
+
+    size = min(sample, x.shape[0])
+    return float(silhouette_score(x, labels, sample_size=size, random_state=seed))
+
+
+def adjusted_rand(a: IntArray, b: IntArray) -> float:
+    """Agreement of two labellings, corrected for chance (1 = identical, ~0 = random)."""
+    from sklearn.metrics import adjusted_rand_score
+
+    return float(adjusted_rand_score(a, b))

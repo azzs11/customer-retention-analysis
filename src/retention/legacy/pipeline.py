@@ -92,4 +92,3 @@ def run_legacy(raw: pl.DataFrame) -> LegacyRun:
     rfm, snapshot = legacy_rfm(raw)
     accuracy, auc, importances = legacy_model(rfm)
     return LegacyRun(rfm, snapshot, accuracy, auc, importances)
-

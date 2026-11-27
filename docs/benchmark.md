@@ -67,8 +67,6 @@ Every number below is from `results/bench.json`; rerun with `uv run retention be
   lower than any training period they saw. Seasonal features or recalibration on recent data are the obvious remedies.
 - **Lists are unstable.** Only 20–29% of a model's top-10% list carries over to the next cutoff
   two months later. A campaign should be rebuilt each cycle, not reused.
-- **This is what the autopsy predicted, and the opposite of what it showed.** In Case 001 a Random
-  Forest barely beat recency on ROC-AUC (0.775 vs 0.773). Measured in money, the gap is large.
 
 ## Limits
 

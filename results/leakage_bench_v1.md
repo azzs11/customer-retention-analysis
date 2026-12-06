@@ -98,6 +98,6 @@ None.
 
 ## Provenance
 
-Seed 20261127 · data sha256 `572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb` · commit `feb58252e25a41106f99109da67420ae3be22046` (dirty tree) · Python 3.12.16 · duckdb 2.0.1, numpy 2.5.5, polars 2.2.0, scikit-learn 1.9.1
+Seed 20261127 · data sha256 `572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb` · commit `66de785a5a9df22f92bac25c5366479374eb2333` · Python 3.12.16 · duckdb 2.0.1, numpy 2.5.5, polars 2.2.0, scikit-learn 1.9.1
 
 Design and limits: [ADR 0010](../docs/adr/0010-leakage-bench.md).

@@ -21,6 +21,11 @@
           "check": "window_overlap",
           "status": "PASS",
           "summary": "The label window starts where the features stop."
+        },
+        {
+          "check": "duplicate_keys",
+          "status": "PASS",
+          "summary": "One row per customer."
         }
       ],
       "churn_rate": 0.648715,
@@ -109,6 +114,11 @@
           "check": "window_overlap",
           "status": "PASS",
           "summary": "The label window starts where the features stop."
+        },
+        {
+          "check": "duplicate_keys",
+          "status": "PASS",
+          "summary": "One row per customer."
         }
       ],
       "churn_rate": 0.646029,
@@ -197,6 +207,11 @@
           "check": "window_overlap",
           "status": "PASS",
           "summary": "The label window starts where the features stop."
+        },
+        {
+          "check": "duplicate_keys",
+          "status": "PASS",
+          "summary": "One row per customer."
         }
       ],
       "churn_rate": 0.658892,
@@ -285,6 +300,11 @@
           "check": "window_overlap",
           "status": "PASS",
           "summary": "The label window starts where the features stop."
+        },
+        {
+          "check": "duplicate_keys",
+          "status": "PASS",
+          "summary": "One row per customer."
         }
       ],
       "churn_rate": 0.564878,
@@ -375,7 +395,7 @@
   },
   "provenance": {
     "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
-    "git_commit": "f7283020c560c806d7ea6f94e4a76aeba8805abd",
+    "git_commit": "2ca93939cc0642b47c1b733c804013619b293c79",
     "git_dirty": true,
     "libraries": {
       "duckdb": "2.0.1",

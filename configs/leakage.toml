@@ -1,0 +1,38 @@
+# Leakage benchmark: planted leaks of known type and strength, and how often the Auditor catches
+# them. See docs/adr/0010-leakage-bench.md.
+
+[leakage_bench]
+# Feature table and label as of this cutoff (same as the honest redo of Case 001).
+cutoff = 2011-09-10
+# Each replicate audits a random share of customers, drawn without replacement. (Drawing with
+# replacement would plant duplicate customers in every "clean" table.)
+subsample = 0.8
+clean_resamples = 50
+# Replicates per leak type and strength; replicate i reuses clean resample i.
+replicates = 20
+# Folds for the cross-validated model whose ROC-AUC and lost-revenue capture a leak inflates.
+cv_folds = 5
+# Share of customers contacted when measuring lost-revenue capture.
+budget = 0.10
+# A check "catches" a leak strength when it fails on at least this share of replicates.
+catch_rate = 0.9
+# Bootstrap draws for every interval in the report.
+n_boot = 2000
+# An undetected leak "matters" when the lower 95% bound of its inflation exceeds this.
+material_auc = 0.01
+material_capture = 0.01
+
+# Strengths per leak type, weakest leak first.
+[leakage_bench.strengths]
+# Correlation of an innocently named column with the label.
+label_proxy = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+# Days past the cutoff that order-count and spend aggregates read.
+lifetime_aggregates = [7, 30, 90]
+# Days by which the label window starts before the feature window ends.
+window_overlap = [1, 3, 7, 14, 30]
+# Share of customers duplicated by a join on a lookup table with repeated keys.
+duplicate_join = [0.01, 0.02, 0.05, 0.10, 0.20]
+# Smoothing weight of a target encoding fitted on every label (smaller = stronger leak).
+target_encoding = [100, 10, 1, 0]
+# Share of refunds re-dated to the original order.
+backdated_refunds = [0.25, 0.5, 1.0]

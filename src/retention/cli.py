@@ -265,3 +265,31 @@ def decide() -> None:
     )
     typer.echo(f"live: {live.height:,} customers scored -> {paths.LIVE_SCORES}")
     typer.echo(f"wrote {paths.DECISION_JSON} and model files in {paths.MODEL_DIR}")
+
+
+@app.command()
+def leakbench() -> None:
+    """Plant leaks of known type and strength; measure what the Auditor catches."""
+    import polars as pl
+
+    from retention.bench.leakage.run import run_leakage_bench, to_markdown
+    from retention.config import load_audit_config, load_bench_config, load_leakage_config
+
+    if not paths.CLEAN_PARQUET.exists():
+        typer.echo(f"error: {paths.CLEAN_PARQUET} not found; run `retention clean` first", err=True)
+        raise typer.Exit(code=1)
+    result = run_leakage_bench(
+        pl.read_parquet(paths.CLEAN_PARQUET),
+        load_config(),
+        load_audit_config(),
+        load_bench_config().too_good_auc,
+        load_leakage_config(),
+        load_data_config().sha256,
+        progress=typer.echo,
+    )
+    paths.LEAKAGE_BENCH_JSON.parent.mkdir(parents=True, exist_ok=True)
+    paths.LEAKAGE_BENCH_JSON.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    paths.LEAKAGE_BENCH_MD.write_text(to_markdown(result), encoding="utf-8")
+    typer.echo(f"wrote {paths.LEAKAGE_BENCH_JSON} and {paths.LEAKAGE_BENCH_MD}")

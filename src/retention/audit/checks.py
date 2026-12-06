@@ -281,3 +281,31 @@ def too_good(metric: str, value: float, cfg: AuditConfig) -> CheckResult:
         SYMPTOM,
         evidence,
     )
+
+
+def duplicate_keys(features: pl.DataFrame) -> CheckResult:
+    """FAIL when a customer has more than one row: a join repeated keys.
+
+    The shuffle test only notices duplicates once enough of them let a model memorise across
+    folds; a direct key count catches any number.
+    """
+    counts = features.group_by("customer_id").len()
+    repeated = counts.filter(pl.col("len") > 1)
+    evidence = {
+        "rows": features.height,
+        "customers": counts.height,
+        "customers_repeated": repeated.height,
+        "extra_rows": features.height - counts.height,
+    }
+    if repeated.height:
+        return CheckResult(
+            "duplicate_keys",
+            Status.FAIL,
+            f"{repeated.height} customers appear more than once ({features.height} rows for"
+            f" {counts.height} customers); a join repeated keys.",
+            NON_INDEPENDENCE,
+            evidence,
+        )
+    return CheckResult(
+        "duplicate_keys", Status.PASS, "One row per customer.", NON_INDEPENDENCE, evidence
+    )

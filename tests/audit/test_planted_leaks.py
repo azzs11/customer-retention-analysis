@@ -11,6 +11,7 @@ import pytest
 
 from retention.audit.checks import (
     Status,
+    duplicate_keys,
     label_derivation,
     point_in_time,
     shuffle_test,
@@ -141,3 +142,12 @@ def test_mismatched_lengths_raise(clean_xy: XY, cfg: AuditConfig) -> None:
     x, y = clean_xy
     with pytest.raises(ValueError, match="rows but label has"):
         label_derivation(x, y[:-1], cfg)
+
+
+def test_duplicate_keys_fails_on_any_repeated_customer(clean_xy: XY) -> None:
+    x, _ = clean_xy
+    assert duplicate_keys(x).status is Status.PASS
+    once = pl.concat([x, x.head(1)])
+    result = duplicate_keys(once)
+    assert result.status is Status.FAIL
+    assert result.evidence["customers_repeated"] == 1

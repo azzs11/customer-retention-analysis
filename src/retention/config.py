@@ -316,3 +316,83 @@ def load_decision_config(path: Path = DEFAULT_CONFIG_PATH) -> DecisionConfig:
         budgets=_float_list(d, "budgets", "decision"),
         reasons_per_customer=_require_int(d, "reasons_per_customer", "decision"),
     )
+
+
+DEFAULT_LEAKAGE_CONFIG_PATH = CONFIG_DIR / "leakage.toml"
+LEAK_TYPES: tuple[str, ...] = (
+    "label_proxy",
+    "lifetime_aggregates",
+    "window_overlap",
+    "duplicate_join",
+    "target_encoding",
+    "backdated_refunds",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class LeakageBenchConfig:
+    """Settings of the leakage benchmark: planted leaks, replicates and report thresholds."""
+
+    cutoff: date
+    subsample: float
+    clean_resamples: int
+    replicates: int
+    cv_folds: int
+    budget: float
+    catch_rate: float
+    n_boot: int
+    material_auc: float
+    material_capture: float
+    strengths: dict[str, tuple[float, ...]]
+
+    def __post_init__(self) -> None:
+        """Reject settings that would make the benchmark meaningless."""
+        for name in ("subsample", "budget", "catch_rate"):
+            if not 0.0 < getattr(self, name) <= 1.0:
+                msg = f"leakage_bench.{name} must be in (0, 1]"
+                raise ConfigError(msg)
+        if self.replicates < 2 or self.clean_resamples < self.replicates:
+            msg = "leakage_bench needs 2 <= replicates <= clean_resamples"
+            raise ConfigError(msg)
+        if self.cv_folds < 2 or self.n_boot < 1:
+            msg = "leakage_bench.cv_folds must be at least 2 and n_boot at least 1"
+            raise ConfigError(msg)
+        if set(self.strengths) - set(LEAK_TYPES) or not self.strengths:
+            msg = f"leakage_bench.strengths keys must be among {LEAK_TYPES}"
+            raise ConfigError(msg)
+
+
+def load_leakage_config(path: Path = DEFAULT_LEAKAGE_CONFIG_PATH) -> LeakageBenchConfig:
+    """Read and validate ``configs/leakage.toml``."""
+    raw = _read_toml(path)
+    t = _table(raw, "leakage_bench", path)
+    cutoff = t.get("cutoff")
+    if not isinstance(cutoff, date) or isinstance(cutoff, datetime):
+        msg = "'leakage_bench.cutoff' must be a TOML date"
+        raise ConfigError(msg)
+    table: Any = t.get("strengths")
+    if not isinstance(table, dict):
+        msg = "missing required table '[leakage_bench.strengths]'"
+        raise ConfigError(msg)
+    strengths: dict[str, tuple[float, ...]] = {}
+    for name, values in dict(table).items():  # pyright: ignore[reportUnknownArgumentType, reportUnknownVariableType]
+        items: list[Any] = values if isinstance(values, list) else []  # pyright: ignore[reportUnknownVariableType]
+        if not items or not all(
+            isinstance(v, int | float) and not isinstance(v, bool) for v in items
+        ):
+            msg = f"'leakage_bench.strengths.{name}' must be a non-empty list of numbers"
+            raise ConfigError(msg)
+        strengths[str(name)] = tuple(float(v) for v in items)  # pyright: ignore[reportUnknownArgumentType]
+    return LeakageBenchConfig(
+        cutoff=cutoff,
+        subsample=_require_float(t, "subsample", "leakage_bench"),
+        clean_resamples=_require_int(t, "clean_resamples", "leakage_bench"),
+        replicates=_require_int(t, "replicates", "leakage_bench"),
+        cv_folds=_require_int(t, "cv_folds", "leakage_bench"),
+        budget=_require_float(t, "budget", "leakage_bench"),
+        catch_rate=_require_float(t, "catch_rate", "leakage_bench"),
+        n_boot=_require_int(t, "n_boot", "leakage_bench"),
+        material_auc=_require_float(t, "material_auc", "leakage_bench"),
+        material_capture=_require_float(t, "material_capture", "leakage_bench"),
+        strengths={k: strengths[k] for k in LEAK_TYPES if k in strengths},
+    )

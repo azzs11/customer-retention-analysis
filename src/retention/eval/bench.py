@@ -18,6 +18,7 @@ import polars as pl
 from retention.audit.autopsy import provenance
 from retention.audit.checks import (
     Status,
+    duplicate_keys,
     label_derivation,
     point_in_time,
     single_feature_oracle,
@@ -82,6 +83,7 @@ def _audit_fold(
             fold.test_cutoff,
             fold.test_cutoff + timedelta(days=study.horizon_days),
         ),
+        duplicate_keys(features),
     ]
     failed = [r for r in results if r.status is Status.FAIL]
     if failed:

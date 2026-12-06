@@ -20,8 +20,10 @@ from retention.audit.checks import (
     CheckResult,
     Status,
     duplicate_keys,
+    feature_provenance,
     label_derivation,
     point_in_time,
+    refund_dating,
     shuffle_test,
     single_feature_oracle,
     too_good,
@@ -48,7 +50,7 @@ CHECKS_BEFORE: tuple[str, ...] = (
     "shuffle_test",
     "too_good_to_be_true",
 )
-ADDED_CHECKS: tuple[str, ...] = ("duplicate_keys",)
+ADDED_CHECKS: tuple[str, ...] = ("duplicate_keys", "feature_provenance", "refund_dating")
 CHECKS_AFTER: tuple[str, ...] = (*CHECKS_BEFORE, *ADDED_CHECKS)
 BootRng = np.random.Generator
 
@@ -69,7 +71,13 @@ def cv_scores(v: Variant, folds: int, budget: float, seed: int) -> tuple[float, 
 
 
 def audit_variant(
-    v: Variant, cutoff: datetime, cfg: AuditConfig, gate: AuditConfig, auc: float, seed: int
+    v: Variant,
+    cutoff: datetime,
+    cfg: AuditConfig,
+    gate: AuditConfig,
+    auc: float,
+    seed: int,
+    registered: Sequence[str],
 ) -> list[CheckResult]:
     """Every check, as the Auditor would run it on this pipeline."""
     f, y = v.features, v.label
@@ -81,15 +89,17 @@ def audit_variant(
         shuffle_test(f, y, cfg, seed),
         too_good("cross-validated ROC-AUC", auc, gate),
         duplicate_keys(f),
+        feature_provenance(f, registered),
+        refund_dating(v.tx, cfg),
     ]
 
 
 def _record(
     v: Variant, replicate: int, cutoff: datetime, cfg: AuditConfig, gate: AuditConfig,
-    lcfg: LeakageBenchConfig, seed: int,
+    lcfg: LeakageBenchConfig, seed: int, registered: Sequence[str],
 ) -> dict[str, Any]:  # fmt: skip
     auc, capture = cv_scores(v, lcfg.cv_folds, lcfg.budget, seed)
-    results = audit_variant(v, cutoff, cfg, gate, auc, seed)
+    results = audit_variant(v, cutoff, cfg, gate, auc, seed, registered)
     return {
         "leak": v.leak,
         "strength": v.strength,
@@ -123,13 +133,13 @@ def run_replicates(
         pick = np.sort(rng.choice(ids.len(), size=n_sub, replace=False))
         base: Base = make_base(tx, full, ids.gather(pick), cutoff, study.horizon_days)
         seed = _seed(study.seed, i, 0)
-        records.append(_record(clean(base), i, cutoff, cfg, gate, lcfg, seed))
+        records.append(_record(clean(base), i, cutoff, cfg, gate, lcfg, seed, base.feature_cols))
         if i >= lcfg.replicates:
             continue
         for k, leak in enumerate(LEAK_TYPES, start=1):
             for strength in lcfg.strengths.get(leak, ()):
                 v = GENERATORS[leak](base, strength, _seed(study.seed, i, k))
-                records.append(_record(v, i, cutoff, cfg, gate, lcfg, seed))
+                records.append(_record(v, i, cutoff, cfg, gate, lcfg, seed, base.feature_cols))
         if progress is not None:
             progress(f"replicate {i + 1}/{lcfg.replicates} done")
     return records

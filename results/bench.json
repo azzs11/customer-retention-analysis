@@ -26,6 +26,16 @@
           "check": "duplicate_keys",
           "status": "PASS",
           "summary": "One row per customer."
+        },
+        {
+          "check": "feature_provenance",
+          "status": "PASS",
+          "summary": "Every feature comes from the registered feature code."
+        },
+        {
+          "check": "refund_dating",
+          "status": "PASS",
+          "summary": "0.5% of refund lines share a purchase's timestamp; refunds are dated when they happened."
         }
       ],
       "churn_rate": 0.648715,
@@ -119,6 +129,16 @@
           "check": "duplicate_keys",
           "status": "PASS",
           "summary": "One row per customer."
+        },
+        {
+          "check": "feature_provenance",
+          "status": "PASS",
+          "summary": "Every feature comes from the registered feature code."
+        },
+        {
+          "check": "refund_dating",
+          "status": "PASS",
+          "summary": "0.5% of refund lines share a purchase's timestamp; refunds are dated when they happened."
         }
       ],
       "churn_rate": 0.646029,
@@ -212,6 +232,16 @@
           "check": "duplicate_keys",
           "status": "PASS",
           "summary": "One row per customer."
+        },
+        {
+          "check": "feature_provenance",
+          "status": "PASS",
+          "summary": "Every feature comes from the registered feature code."
+        },
+        {
+          "check": "refund_dating",
+          "status": "PASS",
+          "summary": "0.5% of refund lines share a purchase's timestamp; refunds are dated when they happened."
         }
       ],
       "churn_rate": 0.658892,
@@ -305,6 +335,16 @@
           "check": "duplicate_keys",
           "status": "PASS",
           "summary": "One row per customer."
+        },
+        {
+          "check": "feature_provenance",
+          "status": "PASS",
+          "summary": "Every feature comes from the registered feature code."
+        },
+        {
+          "check": "refund_dating",
+          "status": "PASS",
+          "summary": "0.5% of refund lines share a purchase's timestamp; refunds are dated when they happened."
         }
       ],
       "churn_rate": 0.564878,
@@ -395,7 +435,7 @@
   },
   "provenance": {
     "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
-    "git_commit": "2ca93939cc0642b47c1b733c804013619b293c79",
+    "git_commit": "feb58252e25a41106f99109da67420ae3be22046",
     "git_dirty": true,
     "libraries": {
       "duckdb": "2.0.1",

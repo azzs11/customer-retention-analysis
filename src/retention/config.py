@@ -148,6 +148,7 @@ class AuditConfig:
     shuffle_margin: float
     shuffle_folds: int
     too_good: float
+    refund_same_time_fail: float
     honest_cutoff: date
     legacy_start: date
 
@@ -160,6 +161,9 @@ class AuditConfig:
                 raise ConfigError(msg)
         if self.oracle_warn > self.oracle_fail:
             msg = "audit.oracle_warn must not exceed audit.oracle_fail"
+            raise ConfigError(msg)
+        if not 0.0 < self.refund_same_time_fail < 1.0:
+            msg = "audit.refund_same_time_fail must be in (0, 1)"
             raise ConfigError(msg)
         if not 0.0 < self.shuffle_margin < 0.5:
             msg = f"audit.shuffle_margin must be in (0, 0.5), got {self.shuffle_margin}"
@@ -196,6 +200,7 @@ def load_audit_config(path: Path = DEFAULT_CONFIG_PATH) -> AuditConfig:
         shuffle_margin=_require_float(audit, "shuffle_margin", "audit"),
         shuffle_folds=_require_int(audit, "shuffle_folds", "audit"),
         too_good=_require_float(audit, "too_good", "audit"),
+        refund_same_time_fail=_require_float(audit, "refund_same_time_fail", "audit"),
         honest_cutoff=dates["honest_cutoff"],
         legacy_start=dates["legacy_start"],
     )

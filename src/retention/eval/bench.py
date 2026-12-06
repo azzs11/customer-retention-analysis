@@ -19,8 +19,10 @@ from retention.audit.autopsy import provenance
 from retention.audit.checks import (
     Status,
     duplicate_keys,
+    feature_provenance,
     label_derivation,
     point_in_time,
+    refund_dating,
     single_feature_oracle,
     window_overlap,
 )
@@ -72,7 +74,8 @@ def default_models(study: StudyConfig) -> list[Callable[[], ChurnModel]]:
 def _audit_fold(
     test: pl.DataFrame, tx: pl.DataFrame, fold: Fold, study: StudyConfig, cfg: AuditConfig
 ) -> list[dict[str, str]]:
-    features = test.select(build(tx.head(0), fold.test_cutoff).columns)
+    registered = build(tx.head(0), fold.test_cutoff).columns
+    features = test.select(registered)
     y = test["churned"].to_numpy()
     results = [
         label_derivation(features, y, cfg),
@@ -84,6 +87,8 @@ def _audit_fold(
             fold.test_cutoff + timedelta(days=study.horizon_days),
         ),
         duplicate_keys(features),
+        feature_provenance(features, registered),
+        refund_dating(tx, cfg),
     ]
     failed = [r for r in results if r.status is Status.FAIL]
     if failed:

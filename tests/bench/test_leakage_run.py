@@ -49,6 +49,8 @@ def test_planted_leaks_with_a_certain_signal_are_caught(result: dict[str, Any]) 
     assert by[("window_overlap", 7.0)]["fail_rate_by_check"]["window_overlap"] == 1.0
     assert by[("label_proxy", 0.95)]["detected_before"]["mean"] == 1.0
     assert by[("duplicate_join", 0.2)]["fail_rate_by_check"]["duplicate_keys"] == 1.0
+    assert by[("target_encoding", 0.0)]["fail_rate_by_check"]["feature_provenance"] == 1.0
+    assert by[("backdated_refunds", 1.0)]["fail_rate_by_check"]["refund_dating"] == 1.0
     assert result["summary"]["smallest_strength_caught"]["lifetime_aggregates"]["point_in_time"][
         "strength"
     ] == 30.0  # fmt: skip
@@ -57,6 +59,7 @@ def test_planted_leaks_with_a_certain_signal_are_caught(result: dict[str, Any]) 
 def test_clean_resamples_do_not_fail_structural_checks(result: dict[str, Any]) -> None:
     rates = result["summary"]["clean"]["fail_rate_by_check"]
     assert rates["point_in_time"] == rates["window_overlap"] == 0.0
+    assert rates["duplicate_keys"] == rates["feature_provenance"] == rates["refund_dating"] == 0.0
     assert set(rates) >= set(CHECKS_BEFORE)
 
 

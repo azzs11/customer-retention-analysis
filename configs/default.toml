@@ -18,6 +18,9 @@ shuffle_margin = 0.05
 shuffle_folds = 5
 # Too-good-to-be-true gate on a headline metric (accuracy or ROC-AUC).
 too_good = 0.98
+# Refund dating: share of refund lines stamped at the exact time of a purchase of the same product
+# by the same customer. Honest data: 0.5%; refunds re-dated to the original order push it up.
+refund_same_time_fail = 0.02
 
 [autopsy]
 # Honest redo: features strictly before this date, label = any purchase in the next horizon_days.

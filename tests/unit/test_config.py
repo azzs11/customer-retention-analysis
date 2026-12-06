@@ -94,7 +94,7 @@ def test_audit_config_loads() -> None:
 
 AUDIT_OK = (
     "derivation_fail=0.99\noracle_warn=0.9\noracle_fail=0.98\nshuffle_margin=0.05\n"
-    "shuffle_folds=5\ntoo_good=0.98\n"
+    "shuffle_folds=5\ntoo_good=0.98\nrefund_same_time_fail=0.02\n"
 )
 AUTOPSY_OK = "[autopsy]\nhonest_cutoff=2011-09-10\nlegacy_start=2010-12-01\n"
 

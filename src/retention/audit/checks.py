@@ -6,7 +6,7 @@ type in the Kapoor & Narayanan (2023) taxonomy, and the evidence behind the verd
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -308,4 +308,71 @@ def duplicate_keys(features: pl.DataFrame) -> CheckResult:
         )
     return CheckResult(
         "duplicate_keys", Status.PASS, "One row per customer.", NON_INDEPENDENCE, evidence
+    )
+
+
+def feature_provenance(features: pl.DataFrame, registered: Sequence[str]) -> CheckResult:
+    """FAIL when a feature is not produced by the registered feature code.
+
+    A column joined from elsewhere (a CRM field, an encoder fitted on labels) cannot be rebuilt
+    from transactions, so no point-in-time check can vouch for it. A label proxy or a target
+    encoding enters a table this way, and from the table alone it looks like a good feature.
+    """
+    unknown = [c for c in features.columns if c != "customer_id" and c not in registered]
+    evidence = {"unregistered": unknown, "registered": len(registered)}
+    if unknown:
+        return CheckResult(
+            "feature_provenance",
+            Status.FAIL,
+            f"{unknown} are not built by the registered feature code; their history cannot be"
+            " checked.",
+            ILLEGITIMATE_FEATURE,
+            evidence,
+        )
+    return CheckResult(
+        "feature_provenance",
+        Status.PASS,
+        "Every feature comes from the registered feature code.",
+        ILLEGITIMATE_FEATURE,
+        evidence,
+    )
+
+
+def refund_dating(transactions: pl.DataFrame, cfg: AuditConfig) -> CheckResult:
+    """FAIL when too many refunds carry the exact timestamp of the purchase they refund.
+
+    A refund happens after its order. Re-dating it to the order makes every feature "before the
+    cutoff" include refunds that happened after it, and the point-in-time check cannot see this
+    because the timestamps themselves now lie.
+    """
+    refunds = transactions.filter(pl.col("is_cancellation"))
+    buys = (
+        transactions.filter(~pl.col("is_cancellation"))
+        .select("customer_id", "stock_code", "invoice_ts")
+        .unique()
+    )
+    same = refunds.join(buys, on=["customer_id", "stock_code", "invoice_ts"], how="semi").height
+    share = same / refunds.height if refunds.height else 0.0
+    evidence = {
+        "refund_lines": refunds.height,
+        "stamped_at_purchase_time": same,
+        "share": round(share, 4),
+        "fail": cfg.refund_same_time_fail,
+    }
+    if share > cfg.refund_same_time_fail:
+        return CheckResult(
+            "refund_dating",
+            Status.FAIL,
+            f"{share:.1%} of refund lines carry the exact time of the purchase they refund;"
+            " refunds look back-dated to the order.",
+            TEMPORAL,
+            evidence,
+        )
+    return CheckResult(
+        "refund_dating",
+        Status.PASS,
+        f"{share:.1%} of refund lines share a purchase's timestamp; refunds are dated when they"
+        " happened.",
+        TEMPORAL,
+        evidence,
     )

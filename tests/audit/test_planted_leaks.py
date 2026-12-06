@@ -12,8 +12,10 @@ import pytest
 from retention.audit.checks import (
     Status,
     duplicate_keys,
+    feature_provenance,
     label_derivation,
     point_in_time,
+    refund_dating,
     shuffle_test,
     single_feature_oracle,
     stump_balanced_accuracy,
@@ -151,3 +153,21 @@ def test_duplicate_keys_fails_on_any_repeated_customer(clean_xy: XY) -> None:
     result = duplicate_keys(once)
     assert result.status is Status.FAIL
     assert result.evidence["customers_repeated"] == 1
+
+
+def test_feature_provenance_fails_on_a_joined_column(clean_xy: XY) -> None:
+    x, _ = clean_xy
+    registered = [c for c in x.columns if c != "customer_id"]
+    assert feature_provenance(x, registered).status is Status.PASS
+    joined = x.with_columns(engagement_score=pl.lit(0.5))
+    result = feature_provenance(joined, registered)
+    assert result.status is Status.FAIL
+    assert result.evidence["unregistered"] == ["engagement_score"]
+
+
+def test_refund_dating_fails_on_backdated_refunds(shop: pl.DataFrame, cfg: AuditConfig) -> None:
+    from retention.bench.leakage.variants import backdate_refunds
+
+    assert refund_dating(shop, cfg).status is Status.PASS
+    assert refund_dating(backdate_refunds(shop, 1.0, seed=0), cfg).status is Status.FAIL
+    assert refund_dating(shop.filter(~pl.col("is_cancellation")), cfg).status is Status.PASS

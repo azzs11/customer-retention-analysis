@@ -73,17 +73,18 @@ from each segment's statistics. The last column is what actually happened in the
   explicit cutoff. Property tests append random future rows and check that no feature moves.
 - **A Leakage Auditor gates every run.** It checks whether one feature defines the label, whether
   any feature solves the task alone, whether features change when rebuilt from pre-cutoff data,
-  whether label and feature windows overlap, whether any customer appears twice, and whether a
+  whether label and feature windows overlap, whether any customer appears twice, whether every
+  feature comes from the registered feature code, whether refunds are back-dated, and whether a
   model beats chance on shuffled labels.
   A failed check, or any model above ROC-AUC 0.95, stops the run.
 - **The checks are tested by breaking things.** Each must catch a planted leak: a label-derived
   column with an innocent name, a lifetime total that ignores the cutoff, overlapping windows,
   customers duplicated by a bad join.
-- **Its reliability is measured, not assumed.** Across leaks planted in the real feature table, it
-  catches every aggregate that reads 7 or more days past the cutoff, every declared window overlap
-  and every duplicated customer, with no false alarm in 50 clean resamples. It misses label proxies
-  weaker than correlation 0.8 and target encoding fitted on all labels. Those leaks inflate ROC-AUC
-  by up to 0.15 and 0.08, and only knowing where each column came from can catch them.
+- **Its reliability is measured, not assumed.** Six kinds of leak were planted in the real feature
+  table at 28 strengths. The original checks missed label proxies weaker than correlation 0.8,
+  target encoding, back-dated refunds and small duplications; the proxies alone inflated ROC-AUC by
+  up to 0.15. With three added checks (feature provenance, refund dating, duplicate keys) it
+  catches every variant in 20 of 20 replicates, with no false alarm in 50 clean resamples.
   [Leakage benchmark](results/leakage_bench_v1.md)
 - **Refunds are dated, not back-dated.** A cancellation counts from the day it happened, valued at
   the price originally paid. Subtracting it from the original order would leak the future.

@@ -35,11 +35,17 @@ alarm, and what each miss costs. `uv run retention leakbench` writes
    100%, so the report also gives the exact one-sided bound that n/n detections allow.
 8. **Report first, then tighten.** The first run used the original six checks. It missed label
    proxies below correlation 0.8, every target encoding, back-dated refunds, and customers
-   duplicated at 1–2% (the shuffle test needs enough copies to memorise). Only the duplicates had
-   an exact, general test that the Auditor lacked: `duplicate_keys`, a count of rows per customer.
-   It was added to the Auditor and to the benchmark gate, although that miss inflated nothing
-   material, because it cannot raise a false alarm. The report keeps detection under both check
-   sets. No threshold was retuned. Lowering the oracle or too-good ceiling to catch weaker proxies
+   duplicated at 1–2%. Three checks were then added, to the Auditor and to the benchmark gate,
+   and the report keeps detection under both check sets:
+   - `duplicate_keys` counts rows per customer. The shuffle test only notices duplicates once
+     there are enough copies to memorise.
+   - `feature_provenance` fails on any column the registered feature SQL does not produce. A
+     moderate proxy or a target encoding looks like a good feature from the table alone; what
+     gives it away is that it was joined from outside the feature code.
+   - `refund_dating` fails when more than 2% of refund lines carry the exact timestamp of a
+     purchase of the same product by the same customer. Honest data: 0.5%.
+
+   No threshold was retuned. Lowering the oracle or too-good ceiling to catch weaker proxies
    would fit this one dataset's strongest honest feature.
 
 ## Limits
@@ -52,9 +58,11 @@ alarm, and what each miss costs. `uv run retention leakbench` writes
   carry over to other shapes.
 - **`window_overlap` reads declared windows.** It catches every overlap that the pipeline
   declares and none that it hides. The report shows which data checks catch an overlap, if any.
-- **Some leaks cannot be seen from a finished table.** A moderate label proxy or a target encoding
-  looks like a good feature. Catching them needs provenance (where each column came from, and
-  whether an encoder was fitted inside the fold), not another check on the table. The
-  target-encoding inflation also includes whatever honest signal the first product carries.
+- **`feature_provenance` is a policy, not a detector.** It catches every column from outside
+  the feature SQL, honest or not, and none that leak inside it. Point-in-time covers those that
+  read future rows; a label proxy written as feature SQL would pass both checks.
+- **`refund_dating` catches one signature:** a refund stamped at its order's exact time. A refund
+  re-dated to any other earlier time would pass it.
+- The target-encoding inflation also includes whatever honest signal the first product carries.
 - **One model** (LightGBM) measures inflation, and 20 replicates per cell bound rates only to
   about ±10 percentage points.

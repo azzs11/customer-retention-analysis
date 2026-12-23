@@ -12,6 +12,7 @@ from retention.eval.metrics import (
     ece,
     jaccard,
     paired_bootstrap_ci,
+    share_kept,
     top_k_index,
 )
 
@@ -49,6 +50,13 @@ def test_brier_and_ece() -> None:
     assert ece(y, np.full(4, 0.5), bins=2) == pytest.approx(0.0)
     assert ece(y, np.array([1.0, 0.0, 1.0, 0.0]), bins=2) == pytest.approx(1.0)
     assert ece(np.array([], dtype=np.int64), np.array([]), bins=5) == 0.0
+
+
+def test_share_kept_is_not_jaccard() -> None:
+    earlier, later = set(range(100)), set(range(60, 160))  # 40 customers in common
+    assert share_kept(earlier, later) == pytest.approx(0.40)
+    assert jaccard(earlier, later) == pytest.approx(0.25)
+    assert share_kept(set(), {1}) == 1.0
 
 
 def test_jaccard() -> None:

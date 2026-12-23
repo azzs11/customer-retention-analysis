@@ -181,10 +181,9 @@ def summarise(folds: list[FoldResult], budget_key: str) -> dict[str, Any]:
             }
             for k in keys
         }
-        overlaps = [
-            m.jaccard(a.top_lists[name], b.top_lists[name]) for a, b in itertools.pairwise(folds)
-        ]
-        summary[name]["top_list_jaccard"] = [round(o, 4) for o in overlaps]
+        lists = [f.top_lists[name] for f in folds]
+        for key, overlap in (("top_list_jaccard", m.jaccard), ("top_list_kept", m.share_kept)):
+            summary[name][key] = [round(overlap(a, b), 4) for a, b in itertools.pairwise(lists)]
     verdict: dict[str, Any] = {"metric": budget_key, "baseline": BASELINE, "models": {}}
     for name in names:
         if name == BASELINE or name in REFERENCES:

@@ -54,6 +54,15 @@ def jaccard(a: set[int], b: set[int]) -> float:
     return 1.0 if not union else len(a & b) / len(union)
 
 
+def share_kept(earlier: set[int], later: set[int]) -> float:
+    """Share of the earlier list that is still on the later one; 1.0 when it was empty.
+
+    Not the same as :func:`jaccard`, which divides by the union and so reads much lower: two
+    lists of 100 that share 40 customers keep 40% but have a Jaccard overlap of 25%.
+    """
+    return 1.0 if not earlier else len(earlier & later) / len(earlier)
+
+
 def paired_bootstrap_ci(
     lost_value: FloatArray,
     score_a: FloatArray,

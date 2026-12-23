@@ -125,8 +125,8 @@ with st.expander("All metrics, as a table"):
                 "PR-AUC": summary[m]["pr_auc"]["mean"],
                 "Brier": summary[m]["brier"]["mean"],
                 "Calibration error": summary[m]["ece"]["mean"],
-                "Top-10% kept next cutoff": sum(summary[m]["top_list_jaccard"])
-                / len(summary[m]["top_list_jaccard"]),
+                "Top-10% kept next cutoff": sum(summary[m]["top_list_kept"])
+                / len(summary[m]["top_list_kept"]),
             }
             for m in models
         ]
@@ -138,9 +138,13 @@ with st.expander("All metrics, as a table"):
         column_config={c: st.column_config.NumberColumn(format="%.3f") for c in table.columns[1:]},
     )
 
+contenders = list(bench["summary"]["verdict"]["models"])
+errors = [summary[m]["ece"]["mean"] for m in contenders]
+kept = [share for m in contenders for share in summary[m]["top_list_kept"]]
 ui.callout(
-    "<b>Not solved:</b> calibration error averages 0.061–0.083 against a 0.05 target, and only 20–29% "
-    "of a model's top-10% list carries over to the next cutoff. Rebuild the list every cycle.",
+    f"<b>Not solved:</b> calibration error averages {min(errors):.3f}–{max(errors):.3f} against a 0.05 "
+    f"target, and only {min(kept):.0%}–{max(kept):.0%} of a model's top-10% list is still on it at the "
+    "next cutoff. Rebuild the list every cycle.",
     "gray",
     "△",
 )

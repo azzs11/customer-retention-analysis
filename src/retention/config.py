@@ -16,6 +16,7 @@ from retention.paths import CONFIG_DIR
 
 if TYPE_CHECKING:
     from retention.decide.engine import DecisionConfig
+    from retention.reproduce import Tolerance
     from retention.segments import SegmentConfig
 
 DEFAULT_CONFIG_PATH = CONFIG_DIR / "default.toml"
@@ -321,6 +322,19 @@ def load_decision_config(path: Path = DEFAULT_CONFIG_PATH) -> DecisionConfig:
         budgets=_float_list(d, "budgets", "decision"),
         reasons_per_customer=_require_int(d, "reasons_per_customer", "decision"),
     )
+
+
+def load_tolerance(path: Path = DEFAULT_CONFIG_PATH) -> Tolerance:
+    """Read the ``[reproduction]`` table."""
+    from retention.reproduce import Tolerance
+
+    t = _table(_read_toml(path), "reproduction", path)
+    relative = _require_float(t, "relative_tolerance", "reproduction")
+    absolute = _require_float(t, "absolute_tolerance", "reproduction")
+    if not 0.0 <= relative < 1.0 or absolute < 0.0:
+        msg = "reproduction needs 0 <= relative_tolerance < 1 and absolute_tolerance >= 0"
+        raise ConfigError(msg)
+    return Tolerance(relative=relative, absolute=absolute)
 
 
 DEFAULT_LEAKAGE_CONFIG_PATH = CONFIG_DIR / "leakage.toml"

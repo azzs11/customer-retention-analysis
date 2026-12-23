@@ -54,3 +54,10 @@ cost_per_contact = 5.0
 # Contact caps as shares of the customer base.
 budgets = [0.05, 0.10, 0.20]
 reasons_per_customer = 3
+
+[reproduction]
+# How far a number may move when results are rerun on another machine: the larger of the two
+# allowances applies. Reruns on one machine are identical; across operating systems and processors
+# the floating-point libraries round differently, which can flip a tree split.
+relative_tolerance = 0.02
+absolute_tolerance = 0.01

@@ -61,8 +61,18 @@ def provenance(seed: int, data_sha256: str) -> dict[str, Any]:
         "seed": seed,
         "data_sha256": data_sha256,
         "git_commit": _git("rev-parse", "HEAD") or "unknown",
-        # A dirty tree means the commit alone does not reproduce this result.
-        "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
+        # A dirty tree means the commit alone does not reproduce this result. Files in results/ are
+        # outputs, so writing one of them does not make the next one's inputs dirty.
+        "git_dirty": bool(
+            _git(
+                "status",
+                "--porcelain",
+                "--untracked-files=no",
+                "--",
+                ":(top)",
+                ":(top,exclude)results",
+            )
+        ),
         "python": platform.python_version(),
         "libraries": {lib: version(lib) for lib in _LIBS},
     }

@@ -17,7 +17,7 @@ def data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "RAW_ZIP": "raw/a.zip",
         "RAW_PARQUET": "raw/a.parquet",
         "CLEAN_PARQUET": "clean/t.parquet",
-        "CLEAN_REPORT": "clean/r.json",
+        "CLEAN_REPORT": "results/cleaning.json",
         "FEATURES_DIR": "features",
     }.items():
         monkeypatch.setattr(paths, name, tmp_path / rel)
@@ -44,7 +44,7 @@ def test_clean_then_features(data_dir: Path) -> None:
     ).write_parquet(paths.RAW_PARQUET)
     r = runner.invoke(app, ["clean"])
     assert r.exit_code == 0, r.output
-    assert paths.CLEAN_REPORT.exists()
+    assert '"provenance"' in paths.CLEAN_REPORT.read_text()
     r = runner.invoke(app, ["features", "--cutoff", "2010-02-01"])
     assert r.exit_code == 0, r.output
     f = pl.read_parquet(data_dir / "features" / "features_2010-02-01.parquet")
@@ -140,6 +140,7 @@ def test_segments_command(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> No
     assert r.exit_code == 0, r.output
     assert "chosen k=" in r.stdout
     assert '"original_method"' in out.read_text()
+    assert '"provenance"' in out.read_text()
 
 
 def test_decide_command(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:

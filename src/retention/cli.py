@@ -67,19 +67,29 @@ def clean() -> None:
     """Clean raw Parquet into the transaction table and write a cleaning report."""
     import polars as pl
 
+    from retention.audit.autopsy import provenance
     from retention.data.clean import clean as run_clean
 
     if not paths.RAW_PARQUET.exists():
         typer.echo(f"error: {paths.RAW_PARQUET} not found; run `retention fetch` first", err=True)
         raise typer.Exit(code=1)
-    table, report = run_clean(pl.read_parquet(paths.RAW_PARQUET), load_data_config())
+    data_cfg = load_data_config()
+    table, report = run_clean(pl.read_parquet(paths.RAW_PARQUET), data_cfg)
     paths.CLEAN_PARQUET.parent.mkdir(parents=True, exist_ok=True)
     table.write_parquet(paths.CLEAN_PARQUET)
-    paths.CLEAN_REPORT.write_text(json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8")
+    payload = {
+        **report.to_dict(),
+        "provenance": provenance(load_config().seed, data_cfg.sha256),
+    }
+    paths.CLEAN_REPORT.parent.mkdir(parents=True, exist_ok=True)
+    paths.CLEAN_REPORT.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     for s in report.steps:
         typer.echo(f"{s['step']:<24} -{s['removed']:>8,}  -> {s['rows_after']:>9,}")
     typer.echo(f"cancellations: {report.cancellations}")
     typer.echo(f"wrote {paths.CLEAN_PARQUET} ({report.rows_out:,} rows)")
+    typer.echo(f"wrote {paths.CLEAN_REPORT}")
 
 
 @app.command()
@@ -184,6 +194,7 @@ def segments() -> None:
     """Segment customers (log-RFM, stable k) and write results/segments.json."""
     import polars as pl
 
+    from retention.audit.autopsy import provenance
     from retention.config import load_segment_config
     from retention.segments import segment
 
@@ -194,6 +205,7 @@ def segments() -> None:
     result = segment(
         pl.read_parquet(paths.CLEAN_PARQUET), load_segment_config(), study.horizon_days, study.seed
     )
+    result["provenance"] = provenance(study.seed, load_data_config().sha256)
     for row in result["selection"]:
         typer.echo(
             f"k={row['k']}  silhouette={row['silhouette']:.3f}  ARI={row['ari_mean']:.3f} "
@@ -293,3 +305,29 @@ def leakbench() -> None:
     )
     paths.LEAKAGE_BENCH_MD.write_text(to_markdown(result), encoding="utf-8")
     typer.echo(f"wrote {paths.LEAKAGE_BENCH_JSON} and {paths.LEAKAGE_BENCH_MD}")
+
+
+@app.command()
+def compare(
+    published: Annotated[Path, typer.Argument(help="Folder with the published results.")],
+    rerun: Annotated[Path, typer.Argument(help="Folder with the results of a rerun.")],
+    exact: Annotated[
+        bool, typer.Option("--exact", help="Allow no difference at all (same machine).")
+    ] = False,
+) -> None:
+    """Compare a rerun with published results; fail if any number moved beyond the tolerance."""
+    from retention.config import load_tolerance
+    from retention.reproduce import Tolerance, compare_folders
+
+    tolerance = Tolerance(relative=0.0, absolute=0.0) if exact else load_tolerance()
+    try:
+        report = compare_folders(published, rerun, tolerance)
+    except FileNotFoundError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    for name, differences in report.items():
+        typer.echo(f"{name:<24} {f'{len(differences)} differ' if differences else 'reproduced'}")
+        for d in differences:
+            typer.echo(f"  {d.path}: published {d.published!r}, rerun {d.rerun!r}")
+    if any(report.values()):
+        raise typer.Exit(code=2)

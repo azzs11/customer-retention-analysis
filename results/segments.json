@@ -6,13 +6,26 @@
   "original_method": {
     "ari_mean": 0.923,
     "ari_min": 0.7868,
-    "description": "K-means, k=4, standardised raw (un-logged) RFM, as in the original notebook",
+    "description": "K-means, k=4, standardised raw (un-logged) RFM, as originally done",
     "segment_sizes": [
       4,
       36,
       2182,
       3034
     ]
+  },
+  "provenance": {
+    "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "git_commit": "d53ac4f6d5dcf45c76bfd2eb08c4c99a23b32931",
+    "git_dirty": false,
+    "libraries": {
+      "duckdb": "2.0.1",
+      "numpy": "2.5.5",
+      "polars": "2.2.0",
+      "scikit-learn": "1.9.1"
+    },
+    "python": "3.12.16",
+    "seed": 20261127
   },
   "rule": "max silhouette with mean ARI >= 0.7 and every segment >= 2% of customers, k in [3, 8]",
   "segments": [

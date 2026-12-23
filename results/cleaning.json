@@ -1,0 +1,60 @@
+{
+  "cancellations": {
+    "fully_matched": 15874,
+    "lines": 17586,
+    "partially_matched": 126,
+    "unmatched": 1586
+  },
+  "provenance": {
+    "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "git_commit": "d53ac4f6d5dcf45c76bfd2eb08c4c99a23b32931",
+    "git_dirty": false,
+    "libraries": {
+      "duckdb": "2.0.1",
+      "numpy": "2.5.5",
+      "polars": "2.2.0",
+      "scikit-learn": "1.9.1"
+    },
+    "python": "3.12.16",
+    "seed": 20261127
+  },
+  "rows_in": 1044848,
+  "rows_out": 792577,
+  "steps": [
+    {
+      "removed": 235287,
+      "rows_after": 809561,
+      "step": "missing_customer_id"
+    },
+    {
+      "removed": 0,
+      "rows_after": 809561,
+      "step": "non_sale_invoice"
+    },
+    {
+      "removed": 3671,
+      "rows_after": 805890,
+      "step": "non_product_code"
+    },
+    {
+      "removed": 11667,
+      "rows_after": 794223,
+      "step": "exact_duplicate"
+    },
+    {
+      "removed": 60,
+      "rows_after": 794163,
+      "step": "non_positive_price"
+    },
+    {
+      "removed": 0,
+      "rows_after": 794163,
+      "step": "inconsistent_sign"
+    },
+    {
+      "removed": 1586,
+      "rows_after": 792577,
+      "step": "unbacked_cancellation"
+    }
+  ]
+}

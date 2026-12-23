@@ -420,8 +420,8 @@
   },
   "provenance": {
     "data_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
-    "git_commit": "2879f6a32771d23851933457f7226114b40e4fe8",
-    "git_dirty": true,
+    "git_commit": "d53ac4f6d5dcf45c76bfd2eb08c4c99a23b32931",
+    "git_dirty": false,
     "libraries": {
       "duckdb": "2.0.1",
       "numpy": "2.5.5",

@@ -1,0 +1,70 @@
+name: release
+
+# A version tag reruns the study from the raw data and publishes only if the results reproduce.
+# Started by hand, it does the rerun and the comparison but publishes nothing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: rerun and compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --locked --all-groups
+      - name: The tag matches the package version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(uv run retention version)"
+      - name: Tests
+        run: uv run pytest
+      - name: Keep the published results aside
+        run: cp -R results "$RUNNER_TEMP/published"
+      - name: Fetch and clean the data
+        run: make data
+      # The leakage benchmark takes far longer and is not rerun here.
+      - name: Rerun the study
+        run: make results
+      - name: Compare
+        run: uv run retention compare "$RUNNER_TEMP/published" results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: results
+          path: results
+          if-no-files-found: error
+
+  publish:
+    name: GitHub release
+    if: github.ref_type == 'tag'
+    needs: reproduce
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The published files, not the rerun: they are the ones every page quotes.
+      - name: Take the notes for this version from the changelog
+        run: |
+          awk -v heading="## ${GITHUB_REF_NAME#v}" '
+            index($0, "## ") == 1 { inside = ($0 == heading || index($0, heading " ") == 1); next }
+            inside
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME"
+          --notes-file "$RUNNER_TEMP/notes.md"
+          results/*.json results/live_scores.parquet

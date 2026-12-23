@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: If you use this software or its results, please cite it as below.
+title: Customer Retention Analysis
+abstract: >-
+  A leakage-audited customer-retention study on the Online Retail II dataset: a rolling-cutoff
+  benchmark scored by lost revenue, a leakage auditor measured against planted leaks, and an
+  expected-value contact policy.
+type: software
+authors:
+  - given-names: Akchhya
+    family-names: Singh
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/azzs11/customer-retention-analysis
+keywords:
+  - customer churn
+  - customer retention
+  - data leakage
+  - BG/NBD
+references:
+  - type: data
+    title: Online Retail II
+    authors:
+      - given-names: Daqing
+        family-names: Chen
+    year: 2012
+    publisher:
+      name: UCI Machine Learning Repository
+    doi: 10.24432/C5CG6D

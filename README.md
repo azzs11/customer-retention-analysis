@@ -44,15 +44,16 @@ how much of the revenue that is actually lost sits in that list?
 *Mean of four cutoffs. For every model and every cutoff, the paired-bootstrap 95% interval of the
 gain over the recency rule is above zero.* [Full benchmark](docs/benchmark.md)
 
-- **Recency alone finds no lost revenue.** Ranked by risk × value, the recency rule does no better
-  than ignoring churn entirely. Recent big spenders look safe to it; the customers worth calling
-  are the valuable ones who are *overdue for their usual rhythm*.
+- **Recency alone finds almost no extra lost revenue.** Ranked by risk × value, the recency rule
+  is about one point ahead of ignoring churn entirely, a gap clear of noise at only one of the
+  four cutoffs. Recent big spenders look safe to it; the customers worth calling are the valuable
+  ones who are *overdue for their usual rhythm*.
 - **A probabilistic model from marketing science ties gradient boosting.** BG/NBD (Fader, Hardie &
   Lee, 2005) has the best ROC-AUC, PR-AUC and Brier score with no labels and no training snapshots.
-- **The list does not keep.** Only 20–29% of a top-10% list is still there at the next cutoff two
-  months later. A campaign built once and reused mostly calls the wrong people.
-- **Calibration is the open problem.** Mean calibration error is 0.061–0.083 against a 0.05 goal,
-  worst over Christmas, when customers behave unlike any period the models trained on.
+- **The list does not keep.** Only 34–45% of a model's top-10% list is still on it at the next
+  cutoff, about two months later. A campaign built once and reused mostly calls the wrong people.
+- **Calibration is the open problem.** Mean calibration error is 0.061–0.083 against a 0.05 goal.
+  LightGBM is worst over Christmas (0.113), when customers behave unlike any period it trained on.
 
 ## Who the customers are
 
@@ -74,9 +75,9 @@ from each segment's statistics. The last column is what actually happened in the
 - **A Leakage Auditor gates every run.** It checks whether one feature defines the label, whether
   any feature solves the task alone, whether features change when rebuilt from pre-cutoff data,
   whether label and feature windows overlap, whether any customer appears twice, whether every
-  feature comes from the registered feature code, whether refunds are back-dated, and whether a
-  model beats chance on shuffled labels.
-  A failed check, or any model above ROC-AUC 0.95, stops the run.
+  feature comes from the registered feature code, and whether refunds are back-dated.
+  A failed check, or any model above ROC-AUC 0.95, stops the run. `retention audit` adds a slower
+  test: a model trained on shuffled labels must do no better than chance.
 - **The checks are tested by breaking things.** Each must catch a planted leak: a label-derived
   column with an innocent name, a lifetime total that ignores the cutoff, overlapping windows,
   customers duplicated by a bad join.
@@ -91,7 +92,8 @@ from each segment's statistics. The last column is what actually happened in the
 - **Reruns are byte-identical.** DuckDB runs single-threaded: parallel float sums changed the last
   bits between runs, enough to move a gradient-boosting result.
 - **Every number here lives in [`results/`](results/)** with the seed, data checksum, git commit and
-  library versions that produced it.
+  library versions that produced it. The test suite reads this page and fails if a figure on it
+  does not match.
 
 ## The case file
 
@@ -115,7 +117,8 @@ uv run retention decide     # whom to call, with reasons; saves the model as pla
 make app                    # open the case file
 ```
 
-`make check` runs ruff, pyright (strict) and the test suite (99% line coverage).
+`make check` runs ruff, pyright (strict) and the test suite, which must cover at least 85% of the
+code. Stuck? See [troubleshooting](docs/troubleshooting.md).
 
 ## Inside
 
@@ -129,7 +132,7 @@ src/retention/
   decide/     expected-value contact policy and plain-language reasons
   segments.py stable, self-named segmentation
 app/          the case file (reads results/ only)
-docs/         benchmark, decision policy, model card, decision records
+docs/         method, benchmark, decision policy, model card, decision records
 results/      every reported number, with provenance
 ```
 
@@ -142,3 +145,7 @@ counts are in [DATA.md](DATA.md).
 
 One retailer, two years, four test cutoffs. The data has no campaign records, so this measures
 who is at risk and how much revenue they carry, not whether a call would change their mind.
+Exact definitions are in [the method](docs/method.md); how this relates to other work is in
+[related work](docs/related-work.md).
+
+Code is [MIT licensed](LICENSE). To cite it, use [CITATION.cff](CITATION.cff).

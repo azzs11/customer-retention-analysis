@@ -37,8 +37,8 @@ The plan is ahead in all 18 cells of the full grid (`results/decision.json`).
 
 **Why the naive list loses money.** The customers most likely to leave are mostly ones who already
 left months ago, with nothing left to lose, so calling them only costs. Restricting to customers
-who spent something recently is fairer, and it still earns about half of what the plan earns at
-small budgets: the most at-risk active customers are usually small ones.
+who spent something recently is fairer, but it still earns only 14–32% of what the plan earns
+at a 5% budget and 31–50% at 10%: the most at-risk active customers are usually small ones.
 
 ## The live list
 

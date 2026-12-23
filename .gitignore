@@ -22,6 +22,7 @@ venv/
 *.egg-info/
 dist/
 build/
+site/
 
 # Tooling caches
 .pytest_cache/

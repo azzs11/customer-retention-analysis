@@ -1,0 +1,76 @@
+site_name: Customer Retention Analysis
+site_description: Whom to call, what it is worth, and proof that the model never saw the future.
+site_url: https://azzs11.github.io/customer-retention-analysis/
+repo_url: https://github.com/azzs11/customer-retention-analysis
+repo_name: azzs11/customer-retention-analysis
+edit_uri: ""
+
+theme:
+  name: material
+  # System fonts: the site makes no request to a font host.
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: blue
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+    - toc.follow
+
+plugins:
+  - search
+
+markdown_extensions:
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+
+# With --strict, each of these fails the build.
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - Overview: index.md
+  - Results:
+      - Whom to call: decision.md
+      - RetentionBench: benchmark.md
+      - Case 001: autopsy.md
+  - Reference:
+      - Method: method.md
+      - Model card: model-card.md
+      - Related work: related-work.md
+      - Troubleshooting: troubleshooting.md
+  - Decision records:
+      - "0001 · uv and Python 3.12": adr/0001-uv-python-312.md
+      - "0002 · Preserve the original pipeline as evidence": adr/0002-preserve-legacy-pipeline.md
+      - "0003 · Cancellations as dated lines, not netted into the original order": adr/0003-cancellations-as-dated-lines.md
+      - "0004 · polars + DuckDB SQL, pyright strict minus one rule": adr/0004-polars-duckdb-pyright.md
+      - "0005 · Leakage Auditor design choices": adr/0005-auditor-design.md
+      - "0006 · RetentionBench design choices": adr/0006-bench-design.md
+      - "0007 · Segmentation rules": adr/0007-segmentation.md
+      - "0008 · Decision engine choices": adr/0008-decision-engine.md
+      - "0009 · Dashboard design": adr/0009-dashboard.md
+      - "0010 · Leakage benchmark design": adr/0010-leakage-bench.md

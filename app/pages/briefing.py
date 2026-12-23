@@ -27,7 +27,8 @@ ui.header(
 if not ui.audit_passed():
     ui.callout(
         "<b>The leakage audit failed.</b> Numbers from a pipeline that fails its own checks are not "
-        "shown. Open <b>Case 001</b> for the failing check.",
+        "shown. Open <b>Case 001</b> for the failing check. "
+        + ui.help_link("the-audit-stops-the-run"),
         "red",
         "⛔",
     )

@@ -39,6 +39,7 @@ def test_contact_cap_changes_the_list(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_missing_results_name_the_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     at = run("briefing", tmp_path, monkeypatch)
     assert any("uv run retention decide" in h.proto.body for h in at.get("html"))
+    assert any("troubleshooting.md#the-app-says" in h.proto.body for h in at.get("html"))
 
 
 def test_failed_audit_hides_the_planner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

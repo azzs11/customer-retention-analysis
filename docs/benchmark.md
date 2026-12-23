@@ -4,7 +4,7 @@
 catching lost revenue: contacting the top 10% of customers they flag captures **55–56%** of the
 revenue that is actually lost, against **41%** for the recency rule. The paired bootstrap 95%
 interval of each model's gain is above zero in every one of the four folds. The recency rule is
-no better than ranking customers by recent spend alone (40%). **A 4-parameter BG/NBD model that
+barely better than ranking customers by recent spend alone (40%). **A 4-parameter BG/NBD model that
 never sees a label matches gradient boosting.** No model meets the calibration target (ECE ≤ 0.05)
 on average, and the contact lists change a lot from one cutoff to the next.
 
@@ -21,7 +21,7 @@ Every number below is from `results/bench.json`; rerun with `uv run retention be
 | Lost value | Value at risk if lost, else 0 |
 | Ranking | P(lost) × value at risk, i.e. expected lost revenue |
 | Training data | Snapshots every 30 days from 2010-06-01 whose 90-day label window ends on or before the test cutoff, built only from rows before it |
-| Audit gate | label-derivation, single-feature oracle, point-in-time and window-overlap checks run on every fold; any FAIL stops the run |
+| Audit gate | Seven checks run on every fold (label derivation, single-feature oracle, point-in-time, window overlap, duplicate keys, feature provenance, refund dating); any FAIL stops the run |
 | Too-good gate | Any model above ROC-AUC 0.95 stops the run |
 | Uncertainty | Paired bootstrap (500 resamples of customers) of each model's capture@10 gain over the recency rule |
 
@@ -37,13 +37,13 @@ Every number below is from `results/bench.json`; rerun with `uv run retention be
 
 ## Results (mean ± s.d. over 4 folds)
 
-| Model | capture@10 | capture@20 | ROC-AUC | PR-AUC | Brier | ECE | Top-10% overlap between cutoffs |
+| Model | capture@10 | capture@20 | ROC-AUC | PR-AUC | Brier | ECE | Top-10% list kept at next cutoff |
 |---|---|---|---|---|---|---|---|
-| value_only | 0.397 ± 0.030 | 0.687 ± 0.035 | 0.500 | 0.630 | 0.240 | 0.083 | 0.42–0.47 |
-| recency_rule | 0.409 ± 0.025 | 0.684 ± 0.033 | 0.758 ± 0.018 | 0.825 | 0.193 | 0.066 | 0.38–0.40 |
-| bg_nbd | 0.559 ± 0.048 | 0.798 ± 0.026 | **0.804** ± 0.013 | **0.854** | **0.173** | 0.072 | 0.25–0.29 |
-| lightgbm | **0.564** ± 0.055 | **0.799** ± 0.050 | 0.790 ± 0.017 | 0.836 | 0.176 | **0.061** | 0.20–0.23 |
-| weibull_aft | 0.549 ± 0.045 | 0.783 ± 0.028 | 0.794 ± 0.010 | 0.848 | 0.180 | 0.083 | 0.20–0.24 |
+| value_only | 0.397 ± 0.030 | 0.687 ± 0.035 | 0.500 | 0.630 | 0.240 | 0.083 | 61–65% |
+| recency_rule | 0.409 ± 0.025 | 0.684 ± 0.033 | 0.758 ± 0.018 | 0.825 | 0.193 | 0.066 | 57–59% |
+| bg_nbd | 0.559 ± 0.048 | 0.798 ± 0.026 | **0.804** ± 0.013 | **0.854** | **0.173** | 0.072 | 41–45% |
+| lightgbm | **0.564** ± 0.055 | **0.799** ± 0.050 | 0.790 ± 0.017 | 0.836 | 0.176 | **0.061** | 34–38% |
+| weibull_aft | 0.549 ± 0.045 | 0.783 ± 0.028 | 0.794 ± 0.010 | 0.848 | 0.180 | 0.083 | 34–40% |
 
 ### Gain over the recency rule in capture@10, 95% CI per fold
 
@@ -56,17 +56,18 @@ Every number below is from `results/bench.json`; rerun with `uv run retention be
 
 ## Reading the results
 
-- **Recency alone does not find lost revenue.** Recent spenders are, by construction, recent, so
+- **Recency alone finds almost no extra lost revenue.** Recent spenders are, by construction, recent, so
   the rule rates them safe; ranking by risk × value then mostly ranks by value. The models that
   also know purchase *rhythm* (frequency, gaps) find valuable customers who are overdue.
 - **BG/NBD ≈ LightGBM.** The probabilistic model needs no labels, no training snapshots and four
   parameters, and has the best ROC-AUC, PR-AUC and Brier score. Gradient boosting's edge on
   capture is inside the noise. For a small retailer this is the practical recommendation.
 - **Calibration is not good enough yet.** Mean ECE is 0.061–0.083 against a target of 0.05. The
-  last fold (Sep–Dec, the Christmas season) is the worst for the label-trained models: churn is
-  lower than any training period they saw. Seasonal features or recalibration on recent data are the obvious remedies.
-- **Lists are unstable.** Only 20–29% of a model's top-10% list carries over to the next cutoff
-  two months later. A campaign should be rebuilt each cycle, not reused.
+  last fold (Sep–Dec, the Christmas season) is the worst for LightGBM (0.113) and the recency rule
+  (0.126): churn there is 56%, against 65–66% in the earlier folds. BG/NBD and the survival model
+  are worst in the first fold instead, where they have the least history. Seasonal features or recalibration on recent data are the obvious remedies.
+- **Lists are unstable.** Only 34–45% of a model's top-10% list is still on it at the next cutoff,
+  about two months later. A campaign should be rebuilt each cycle, not reused.
 
 ## Limits
 

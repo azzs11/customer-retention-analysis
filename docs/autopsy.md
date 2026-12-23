@@ -15,7 +15,7 @@ Recency as its dominant feature (72% importance), on 4,338 customers with a 33.4
 ## 2. Reproducing it
 
 The notebooks contain no training code, so the pipeline was rebuilt in
-[`src/retention/legacy/pipeline.py`](../src/retention/legacy/pipeline.py) from three sources:
+[`src/retention/legacy/pipeline.py`](https://github.com/azzs11/customer-retention-analysis/blob/main/src/retention/legacy/pipeline.py) from three sources:
 
 | Piece | Source |
 |---|---|

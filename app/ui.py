@@ -29,6 +29,11 @@ FILES = {
     "decision": ("decision.json", "uv run retention decide"),
 }
 
+HELP = (
+    "https://github.com/azzs11/customer-retention-analysis/blob/main/docs/troubleshooting.md"
+    "#{anchor}"
+)
+
 CSS = """
 <style>
 .block-container {max-width: 1080px; padding-top: 2.2rem;}
@@ -60,6 +65,11 @@ h2, h3 {letter-spacing: -0.01em;}
 STATUS_BADGE = {"PASS": "green", "FAIL": "red", "WARN": "orange", "SKIP": "gray"}
 
 
+def help_link(anchor: str) -> str:
+    """Link an error to its entry in the troubleshooting guide."""
+    return f"<a href='{HELP.format(anchor=anchor)}' target='_blank'>What to do</a>"
+
+
 def setup() -> None:
     """Inject page styling once per run."""
     st.html(CSS)
@@ -71,7 +81,8 @@ def load(name: str) -> dict[str, Any]:
     path = results_dir() / filename
     if not path.exists():
         callout(
-            f"<b>{filename}</b> is missing. Create it with <span class='mono'>{command}</span>.",
+            f"<b>{filename}</b> is missing. Create it with <span class='mono'>{command}</span>. "
+            + help_link("the-app-says-a-results-file-is-missing"),
             "red",
             "⚠",
         )
@@ -89,7 +100,8 @@ def live_scores() -> pl.DataFrame:
     path = results_dir() / "live_scores.parquet"
     if not path.exists():
         callout(
-            "<b>live_scores.parquet</b> is missing. Create it with <span class='mono'>uv run retention decide</span>.",
+            "<b>live_scores.parquet</b> is missing. Create it with <span class='mono'>uv run retention decide</span>. "
+            + help_link("the-app-says-a-results-file-is-missing"),
             "red",
             "⚠",
         )

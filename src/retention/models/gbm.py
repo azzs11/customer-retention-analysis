@@ -64,7 +64,7 @@ class GBM:
         return booster_contributions(self._booster, x)
 
     def export(self) -> tuple[str, tuple[list[float], list[float]]]:
-        """Model as LightGBM text plus calibration breakpoints: no pickles, nothing executable."""
+        """Model as LightGBM text plus calibration breakpoints: data, not pickles."""
         if self._booster is None or self._calibrate is None:
             msg = "fit() must be called before export()"
             raise RuntimeError(msg)

@@ -1,6 +1,8 @@
 """Save and load the deployed model as plain files: LightGBM text, calibration JSON, model card.
 
-No pickles: nothing in these files can execute code when loaded, and every file diffs cleanly.
+No pickles: the format holds data, not code, and every file diffs cleanly. That is not a licence to
+load a stranger's model: LightGBM's text parser does not validate node indices (CVE-2026-92786), so
+load only files written by ``save_model``.
 """
 
 from __future__ import annotations

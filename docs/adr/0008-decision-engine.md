@@ -3,7 +3,7 @@
 **Status:** accepted · November 2026
 
 1. **Plain-format model files instead of skops.** LightGBM's text format plus a JSON table of
-   isotonic breakpoints: nothing executable, diffs cleanly, loads in any LightGBM version that
+   isotonic breakpoints: data rather than code, diffs cleanly, loads in any LightGBM version that
    reads the format. A test checks the loaded model predicts exactly like the fitted one, and the
    live list is scored from the saved files, so what ships is what was tested.
 2. **TreeSHAP from LightGBM itself** (`pred_contrib`), which is exact for trees, instead of adding

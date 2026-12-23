@@ -238,7 +238,7 @@ class LoadedBooster:
 
 
 def booster_from_text(text: str) -> LoadedBooster:
-    """Load a LightGBM text model without executing anything."""
+    """Load a LightGBM text model. Use only on files this project wrote (see ``persist``)."""
     from lightgbm import Booster as LGBMBooster
 
     return LoadedBooster(LGBMBooster(model_str=text))

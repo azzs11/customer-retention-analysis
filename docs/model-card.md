@@ -5,8 +5,8 @@
 | Model | LightGBM binary classifier, isotonic calibration on the latest training snapshot |
 | Predicts | Probability a customer makes no purchase in the 90 days after the scoring date |
 | Trained on | Snapshots every 30 days from 2010-06-01 whose label window ends before the scoring date |
-| Features | 15 behavioural features built strictly before the cutoff (recency, frequency, spend, returns, purchase gaps, BG/NBD summaries) plus spend in the last 90 days |
-| Files | `artifacts/model/lightgbm.txt` (LightGBM text format), `calibration.json`, `model_card.json` with data checksum, commit and library versions. No pickles. |
+| Features | 14 behavioural features built strictly before the cutoff (recency, frequency, spend, returns, purchase gaps, BG/NBD summaries) plus spend in the last 90 days |
+| Files | `artifacts/model/lightgbm.txt` (LightGBM text format), `calibration.json`, `model_card.json` with data checksum, commit and library versions. No pickles, but load only files you produced: LightGBM's text parser is not safe against a crafted model (CVE-2026-92786). |
 | Intended use | Ranking customers for a retention contact by expected lost revenue |
 | Not for | Pricing, credit, or any decision about a person beyond whom to contact |
 
